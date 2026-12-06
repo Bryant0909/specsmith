@@ -16,7 +16,7 @@ runner = CliRunner()
 def test_cli_version_and_profiles_lists_generic_and_pinout() -> None:
     v_res = runner.invoke(app, ["version"])
     assert v_res.exit_code == 0
-    assert "specsmith 0.2.0" in v_res.stdout
+    assert "specsmith 0.3.0" in v_res.stdout
 
     p_res = runner.invoke(app, ["profiles"])
     assert p_res.exit_code == 0

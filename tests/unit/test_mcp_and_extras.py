@@ -103,7 +103,21 @@ def test_mcp_service_end_to_end_step_by_step_tools(tmp_path: Path) -> None:
     assert val_res["passed"] is True
 
 
-def test_rapidocr_lazy_import_error_and_air_gap_model_dir_check(tmp_path: Path) -> None:
+def test_rapidocr_lazy_import_error_and_air_gap_model_dir_check(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    import importlib
+
+    real_import = importlib.import_module
+
+    def _raise_missing_rapidocr(name: str, package: str | None = None) -> object:
+        if name == "rapidocr":
+            raise ImportError("simulated missing rapidocr")
+        return real_import(name, package)
+
+    monkeypatch.setattr(importlib, "import_module", _raise_missing_rapidocr)
+
     parser = RapidOCRParser()
     with pytest.raises(OptionalDependencyError, match="specsmith\\[ocr\\]"):
         parser.ocr_image(b"fake_png", page_number=1)

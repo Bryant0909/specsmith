@@ -166,7 +166,20 @@ def test_m3_06_visual_track_escalates_to_local_ollama_vlm_on_scanned_page(tmp_pa
     )
     assert len(entries) == 2
     assert entries[0].pin_name == "VDD"
-    assert len(metas) == 1
+    # QuadrantTiler splits A4 scanned pages into 4 overlapping 200 DPI tiles & deduplicates pins
+    assert len(metas) == 4
+
+    # When use_quadrant_tiler=False, falls back to single 120 DPI full-page call
+    entries_full, metas_full = extract_visual_track(
+        edge_pdf,
+        [(3, PackageFamily.QFN)],
+        pages_by_num,
+        target_package="QFN2",
+        provider=provider,
+        use_quadrant_tiler=False,
+    )
+    assert len(entries_full) == 2
+    assert len(metas_full) == 1
     assert metas[0].provider == "ollama"
 
 

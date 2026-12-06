@@ -24,12 +24,14 @@ class OllamaProvider(BaseLLMProvider):
         base_url: str | None = None,
         api_key: str = "ollama",
         timeout_seconds: float = 120.0,
+        max_tokens: int = 2048,
         client: httpx.Client | None = None,
     ) -> None:
         super().__init__(settings=settings, model_id=model_id)
         self.base_url = (base_url or self.settings.ollama_base_url).rstrip("/")
         self.api_key = api_key
         self.timeout_seconds = timeout_seconds
+        self.max_tokens = max_tokens
         self._client = client
 
     def _build_user_content(self, text: str, images: list[bytes] | None) -> str | list[dict[str, Any]]:
@@ -82,6 +84,7 @@ class OllamaProvider(BaseLLMProvider):
         payload: dict[str, Any] = {
             "model": self.model_id,
             "temperature": 0.0,
+            "max_tokens": self.max_tokens,
             "messages": messages,
             "response_format": {
                 "type": "json_schema",

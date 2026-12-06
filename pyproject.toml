@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "specsmith"
-version = "0.2.0"
+version = "0.3.0"
 description = "Local-first, zero-paid-API, stage-gated PDF parsing engine with deterministic verification and per-stage audit skills."
 readme = "README.md"
 license = "Apache-2.0"

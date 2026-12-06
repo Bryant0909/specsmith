@@ -61,7 +61,13 @@ specsmith run regmap.pdf --profile ic.registers --format excel --out registers.x
 specsmith run form_10k.pdf --profile finance.10k --format excel --out financials.xlsx
 specsmith run nda.pdf --profile legal.contract --format excel --out contract_audit.xlsx
 
-# 6. Inspect Stage Gate reports, validate edited JSON, or manage cache
+# 6. Zero-cost Verified Data Flywheel (export Stage-4-verified ChatML JSONL + Ollama Modelfile)
+specsmith dataset stats
+specsmith dataset export --out specsmith_sft.jsonl
+specsmith dataset modelfile --base-model qwen2.5:3b --adapter-path ./lora_adapters --out Modelfile
+# ollama create specsmith-3b -f Modelfile
+
+# 7. Inspect Stage Gate reports, validate edited JSON, or manage cache
 specsmith gate verify <run_id> --stage 4
 specsmith validate pinout.json --profile datasheet.pinout
 specsmith cache status
@@ -97,6 +103,10 @@ Validated across **200 distinct public datasheets (12 semiconductor vendors, 15 
 
 ## Release History
 
+- **v0.3 (Autonomous Offline OCR, QuadrantTiler VLM Fallback & Zero-Cost Data Flywheel)**:
+  - **Stage 2 Auto-OCR Escalation**: Automatically escalates `SCANNED_RASTER`, `GARBLED_CMAP`, and `VECTOR_OUTLINED` pages to offline `RapidOCR` (`[ocr]`) with Merkle CAS caching and `OCRTextBox` (`NormBBox`) coordinates; degrades gracefully when `[ocr]` is absent.
+  - **Tier-3 `QuadrantTiler` + Local VLM Fallback**: `extract_visual_track` crops high-res 200 DPI tiles so small local VLMs (`qwen2.5vl:3b`) stay well inside 4096 context windows; `OllamaProvider` enforces `max_tokens` to prevent runaway generation.
+  - **Zero-Cost Verified Data Flywheel (`specsmith dataset`)**: Automatically records Stage-4-verified (`passed=True`, 0 errors, 0 conflicts) runs and exports deduplicated ChatML SFT JSONL (`specsmith dataset export`) plus ready-to-run Ollama `Modelfile` (`specsmith dataset modelfile`).
 - **v0.2 (Universal Multi-Domain & Visual Scalability)**:
   - Multi-table page isolation (`TableParseResult.tables`), horizontal `colspan` pin recovery, prose-preserving Markdown + borderless mid-word slice guard (`STM32G071` & `TI MSPM0G3507` hit 64/64 pins `PASSED`).
   - OOM-safe `QuadrantTiler` using native `pypdfium2` viewport `crop=(left, bottom, right, top)` + `NormBBox` page-space projection for dense 256+ BGA & A0/A1 CAD sheets.

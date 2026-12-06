@@ -25,6 +25,8 @@ from specsmith.core.schemas import GateDecision
 from specsmith.exporters.audit_exporter import export_audit_manifest
 from specsmith.exporters.excel_exporter import ExcelTableBuilder
 from specsmith.exporters.json_exporter import export_json, model_to_json_str
+from specsmith.flywheel.exporter import export_verified_dataset, inspect_flywheel_stats
+from specsmith.flywheel.modelfile import write_ollama_modelfile
 from specsmith.gates.base import build_auto_decision, compute_report_sha256
 from specsmith.gates.stage0_gate import Stage0Gate
 from specsmith.gates.stage1_gate import Stage1Gate
@@ -43,8 +45,10 @@ app = typer.Typer(
 )
 gate_app = typer.Typer(help="Inspect and commit immutable Stage Gate verification decisions.")
 cache_app = typer.Typer(help="Inspect disk usage or purge SpecSmith's Merkle CAS cache.")
+dataset_app = typer.Typer(help="Zero-cost verified data flywheel: export SFT JSONL & Ollama Modelfiles.")
 app.add_typer(gate_app, name="gate")
 app.add_typer(cache_app, name="cache")
+app.add_typer(dataset_app, name="dataset")
 
 
 def _parse_kv_params(params: list[str] | None) -> dict[str, Any]:
@@ -373,3 +377,52 @@ def cache_purge(
         include_runs=include_runs,
     )
     typer.echo(model_to_json_str(result))
+
+
+@dataset_app.command("stats")
+def dataset_stats(
+    profile: Annotated[str | None, typer.Option("--profile", help="Optional profile ID filter.")] = None,
+    cache_dir: Annotated[Path, typer.Option("--cache-dir")] = Path(".specsmith_cache"),
+) -> None:
+    """Report how many Stage-4-verified gold samples are ready in the local flywheel cache."""
+    stats = inspect_flywheel_stats(cache_dir, profile_filter=profile)
+    typer.echo(model_to_json_str(stats))
+
+
+@dataset_app.command("export")
+def dataset_export(
+    out: Annotated[Path, typer.Option("--out", "-o", help="Destination ChatML SFT .jsonl file.")],
+    profile: Annotated[str | None, typer.Option("--profile", help="Optional profile ID filter.")] = None,
+    cache_dir: Annotated[Path, typer.Option("--cache-dir")] = Path(".specsmith_cache"),
+) -> None:
+    """Export Stage-4-verified (0 errors, 0 conflicts) gold runs to ChatML SFT JSONL."""
+    stats = export_verified_dataset(cache_dir, out, profile_filter=profile)
+    err_console.print(
+        f"[green]Exported {stats.exported_samples} verified sample(s) -> {out}[/green]"
+    )
+    typer.echo(model_to_json_str(stats))
+
+
+@dataset_app.command("modelfile")
+def dataset_modelfile(
+    out: Annotated[Path, typer.Option("--out", "-o", help="Destination Ollama Modelfile path.")] = Path("Modelfile"),
+    base_model: Annotated[str, typer.Option("--base-model", help="Base Ollama model ID.")] = "qwen2.5:3b",
+    adapter_path: Annotated[str | None, typer.Option("--adapter-path", help="Optional LoRA adapter directory/file.")] = None,
+    gguf_path: Annotated[str | None, typer.Option("--gguf-path", help="Optional merged GGUF weights file.")] = None,
+    num_ctx: Annotated[int, typer.Option("--num-ctx", min=2048)] = 8192,
+    profile: Annotated[str | None, typer.Option("--profile", help="Optional target domain profile.")] = None,
+) -> None:
+    """Generate an Ollama Modelfile for `ollama create specsmith-3b -f Modelfile`."""
+    try:
+        written = write_ollama_modelfile(
+            out,
+            base_model=base_model,
+            adapter_path=adapter_path,
+            gguf_path=gguf_path,
+            num_ctx=num_ctx,
+            profile_id=profile,
+        )
+    except ValueError as exc:
+        err_console.print(f"[red]{exc}[/red]")
+        raise typer.Exit(code=1) from exc
+    typer.echo(json.dumps({"modelfile_path": str(written), "base_model": base_model, "num_ctx": num_ctx}, indent=2))

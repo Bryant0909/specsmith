@@ -30,6 +30,7 @@ from specsmith.core.schemas import (
     AuditManifest,
     EncryptionStatus,
     GateStatus,
+    PagePreflightInfo,
     PageTypology,
     PreflightReport,
     RoutingMode,
@@ -37,13 +38,15 @@ from specsmith.core.schemas import (
     StageGateReport,
     ValidationReport,
 )
+from specsmith.flywheel.exporter import VerifiedFlywheelSample, record_verified_sample
 from specsmith.gates.base import build_auto_decision
 from specsmith.gates.stage0_gate import Stage0Gate
 from specsmith.gates.stage1_gate import Stage1Gate
 from specsmith.gates.stage2_gate import Stage2Gate
 from specsmith.gates.stage3_gate import Stage3Gate
 from specsmith.gates.stage4_gate import Stage4Gate
-from specsmith.parsers.base import TableParseResult
+from specsmith.parsers.base import BaseOCRParser, OptionalDependencyError, TableParseResult
+from specsmith.parsers.ocr_parser import RapidOCRParser
 from specsmith.parsers.pdfplumber_parser import PdfPlumberParser
 from specsmith.parsers.vector_geometry_parser import VectorGeometryParser
 from specsmith.parsers.visual_renderer import VisualRenderer
@@ -144,10 +147,112 @@ class SpecSmithPipeline:
         settings: SpecSmithSettings | None = None,
         cache: SpecSmithCache | None = None,
         provider: BaseLLMProvider | None = None,
+        ocr_parser: BaseOCRParser | None = None,
+        use_ocr: bool = True,
     ) -> None:
         self.settings = settings or SpecSmithSettings()
         self.cache = cache
         self.provider = provider
+        self._ocr_parser = ocr_parser
+        self.use_ocr = use_ocr
+        self._ocr_unavailable = False
+
+    def _maybe_escalate_ocr(
+        self,
+        pdf_path: Path,
+        page_info: PagePreflightInfo,
+        tbl: TableParseResult,
+        preflight: PreflightReport,
+        *,
+        password: str | None = None,
+    ) -> TableParseResult:
+        """Stage 2 Track C: auto-escalate scanned/garbled/vector-outlined pages to offline RapidOCR."""
+        if not self.use_ocr or self._ocr_unavailable:
+            return tbl
+        needs_ocr = (
+            page_info.typology
+            in (
+                PageTypology.SCANNED_RASTER,
+                PageTypology.GARBLED_CMAP,
+                PageTypology.VECTOR_OUTLINED,
+            )
+            or (page_info.forbid_text_only_trust and not tbl.markdown.strip())
+        )
+        if not needs_ocr:
+            return tbl
+
+        ocr_cache_key = compute_merkle_key(
+            "s2_ocr",
+            {
+                "sha256": preflight.source_sha256,
+                "page": page_info.page_number,
+                "parser": "rapidocr",
+                "dpi": 200,
+            },
+        )
+        if self.cache is not None:
+            cached_tbl = self.cache.get_model(ocr_cache_key, TableParseResult)
+            if cached_tbl is not None:
+                return cached_tbl
+
+        if self._ocr_parser is None:
+            self._ocr_parser = RapidOCRParser(settings=self.settings)
+
+        renderer = VisualRenderer(cache=self.cache, pdf_sha256=preflight.source_sha256)
+        try:
+            png_bytes, _ = renderer.render_page(
+                pdf_path, page_info, dpi=200.0, password=password
+            )
+            ocr_text = self._ocr_parser.ocr_image(png_bytes, page_number=page_info.page_number)
+        except OptionalDependencyError:
+            self._ocr_unavailable = True
+            return tbl
+
+        if not ocr_text.strip():
+            return tbl
+
+        updated_telemetry = tbl.telemetry.model_copy(
+            update={"require_visual_assist": False}
+        )
+        enriched = tbl.model_copy(
+            update={
+                "parser_id": self._ocr_parser.parser_id,
+                "markdown": ocr_text,
+                "telemetry": updated_telemetry,
+            }
+        )
+        if self.cache is not None:
+            self.cache.put_model(ocr_cache_key, enriched)
+        return enriched
+
+    def _record_flywheel_sample(
+        self,
+        *,
+        run_id: str,
+        profile_id: str,
+        pdf_path: Path,
+        preflight: PreflightReport,
+        page_markdowns: dict[int, str],
+        result_model: BaseModel,
+        validation: ValidationReport,
+    ) -> None:
+        """Persist Stage-4-verified gold outputs into the local data flywheel cache."""
+        if self.cache is None or not validation.passed:
+            return
+        sample = VerifiedFlywheelSample(
+            run_id=run_id,
+            specsmith_version=__version__,
+            profile_id=profile_id,
+            source_file=str(pdf_path),
+            source_sha256=preflight.source_sha256,
+            page_markdowns=page_markdowns,
+            extracted_json=result_model.model_dump(mode="json", exclude={"validation"}),
+            validation_passed=validation.passed,
+            error_count=validation.error_count,
+            conflict_count=validation.conflict_count,
+            verified_exact_count=validation.verified_exact_count,
+        )
+        record_verified_sample(self.cache, sample)
 
     def _record_gate(
         self,
@@ -273,6 +378,7 @@ class SpecSmithPipeline:
         for pg in all_pages:
             p_info = pages_by_num[pg]
             tbl = table_parser.parse_page(pdf_path, p_info, password=password)
+            tbl = self._maybe_escalate_ocr(pdf_path, p_info, tbl, preflight, password=password)
             parsed_tables.append(tbl)
             generic_pages.append(
                 GenericPageExtract(
@@ -368,6 +474,15 @@ class SpecSmithPipeline:
 
         g4 = Stage4Gate().evaluate(validation, policy_mode=self.settings.policy_mode)
         self._record_gate(active_run_id, gate_map, g4)
+        self._record_flywheel_sample(
+            run_id=active_run_id,
+            profile_id="generic",
+            pdf_path=pdf_path,
+            preflight=preflight,
+            page_markdowns={t.page_number: t.markdown for t in parsed_tables},
+            result_model=final_doc,
+            validation=validation,
+        )
 
         manifest = self._build_manifest(
             run_id=active_run_id,
@@ -483,7 +598,13 @@ class SpecSmithPipeline:
         pages_by_num = {p.page_number: p for p in preflight.pages}
         table_parser = PdfPlumberParser(cache=self.cache, pdf_sha256=preflight.source_sha256)
         parsed_tables: list[TableParseResult] = [
-            table_parser.parse_page(pdf_path, pages_by_num[pg], password=password)
+            self._maybe_escalate_ocr(
+                pdf_path,
+                pages_by_num[pg],
+                table_parser.parse_page(pdf_path, pages_by_num[pg], password=password),
+                preflight,
+                password=password,
+            )
             for pg in selected_pages
         ]
         g2 = Stage2Gate().evaluate(parsed_tables, expected_pages=selected_pages)
@@ -543,6 +664,15 @@ class SpecSmithPipeline:
         )
         g4 = Stage4Gate().evaluate(validation, policy_mode=self.settings.policy_mode)
         self._record_gate(active_run_id, gate_map, g4)
+        self._record_flywheel_sample(
+            run_id=active_run_id,
+            profile_id=profile.profile_id,
+            pdf_path=pdf_path,
+            preflight=preflight,
+            page_markdowns={t.page_number: t.markdown for t in parsed_tables},
+            result_model=final_result,
+            validation=validation,
+        )
 
         manifest = self._build_manifest(
             run_id=active_run_id,
@@ -752,11 +882,18 @@ class SpecSmithPipeline:
             for pg in sorted(pin_pages):
                 gap = (pg - prev_pg) if prev_pg is not None else 1
                 if pg not in parsed_pin_tables:
-                    parsed_pin_tables[pg] = table_parser.parse_page(
+                    raw_tbl = table_parser.parse_page(
                         pdf_path,
                         pages_by_num[pg],
                         prev_headers=prev_headers,
                         page_gap=gap,
+                        password=password,
+                    )
+                    parsed_pin_tables[pg] = self._maybe_escalate_ocr(
+                        pdf_path,
+                        pages_by_num[pg],
+                        raw_tbl,
+                        preflight,
                         password=password,
                     )
                 res = parsed_pin_tables[pg]
@@ -901,10 +1038,23 @@ class SpecSmithPipeline:
                 for st in (1, 2, 3, 4):
                     if st in gate_map:
                         self._record_gate(active_run_id, gate_map, gate_map[st], commit_ledger=True)
+                self._record_flywheel_sample(
+                    run_id=active_run_id,
+                    profile_id="datasheet.pinout",
+                    pdf_path=pdf_path,
+                    preflight=preflight,
+                    page_markdowns={
+                        pg: parsed_pin_tables[pg].markdown
+                        for pg in sorted(pin_pages)
+                        if pg in parsed_pin_tables
+                    },
+                    result_model=final_result,
+                    validation=validation,
+                )
                 manifest = self._build_manifest(
                     run_id=active_run_id,
                     profile_id="datasheet.pinout",
-                    profile_version="0.1.0",
+                    profile_version="0.3.0",
                     pdf_path=pdf_path,
                     preflight=preflight,
                     gate_map=gate_map,

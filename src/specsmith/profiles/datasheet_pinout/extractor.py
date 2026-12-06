@@ -12,7 +12,7 @@ from specsmith.core.extractor import ChunkWindow, deduplicate_chunk_items, run_l
 from specsmith.core.schemas import PagePreflightInfo
 from specsmith.parsers.base import TableParseResult
 from specsmith.parsers.vector_geometry_parser import VectorGeometryParser
-from specsmith.parsers.visual_renderer import VisualRenderer
+from specsmith.parsers.visual_renderer import QuadrantTiler, VisualRenderer
 from specsmith.profiles.datasheet_pinout.rules import parse_package_spec
 from specsmith.profiles.datasheet_pinout.schemas import (
     AlternateFunction,
@@ -532,9 +532,10 @@ def extract_visual_track(
     vector_parser: VectorGeometryParser | None = None,
     renderer: VisualRenderer | None = None,
     provider: BaseLLMProvider | None = None,
+    use_quadrant_tiler: bool = True,
     password: str | None = None,
 ) -> tuple[list[VisualPinEntry], list[LLMGenerationMeta]]:
-    """M3-06: Track B1 (0-LLM VectorGeometry) first -> Track B3 (Local Ollama VLM) fallback."""
+    """M3-06 + v0.3: Track B1 (0-LLM VectorGeometry) -> Track B3 (QuadrantTiler + Local VLM)."""
     v_parser = vector_parser or VectorGeometryParser()
     vis_renderer = renderer or VisualRenderer()
     metas: list[LLMGenerationMeta] = []
@@ -568,25 +569,43 @@ def extract_visual_track(
                 best_entries = entries
             continue
 
-        # Tier B3: Escalate to local Ollama VLM ONLY when B1 fails/low-confidence AND provider given
+        # Tier B3: Escalate to local Ollama VLM ONLY when B1 fails/low-confidence AND provider given.
+        # Uses OOM-safe QuadrantTiler (200 DPI tiles) so small local VLMs stay inside 4096 context.
         if provider is not None:
-            png_bytes, _ = vis_renderer.render_page(pdf_path, page_info, password=password)
-            instruction = (
-                f"Extract every pin number and pin name for package '{target_package}' from this "
-                f"package diagram on PDF page {pg}. "
-                "For QFP/QFN/SOIC/DIP read counter-clockwise from Pin 1; for BGA read row A..Z, col 1..N. "
-                f"Set source_page={pg} for every entry. Never invent pins not visible in the image."
-            )
-            resp, meta = provider.generate_structured(
-                system_prompt="You are a precision semiconductor IC package diagram reader.",
-                user_data=f"Target package: {target_package}, PDF page: {pg}",
-                task_instruction=instruction,
-                response_model=VisualPinListResponse,
-                images=[png_bytes],
-            )
-            metas.append(meta)
-            if resp.entries:
-                best_entries = resp.entries
+            tile_images: list[tuple[str, bytes]] = []
+            page_w_pts = page_info.geometry.crop_box[2] - page_info.geometry.crop_box[0]
+            if use_quadrant_tiler and page_w_pts >= 400.0:
+                tiler = QuadrantTiler(rows=2, cols=2, overlap_ratio=0.10)
+                for tile in tiler.render_tiles(pdf_path, page_info, dpi=200.0, password=password):
+                    tile_images.append((f"quadrant ({tile.row},{tile.col})", tile.png_bytes))
+            else:
+                png_bytes, _ = vis_renderer.render_page(
+                    pdf_path, page_info, dpi=120.0, password=password
+                )
+                tile_images.append(("full page", png_bytes))
+
+            merged_by_pin: dict[str, VisualPinEntry] = {}
+            for region_label, img_bytes in tile_images:
+                instruction = (
+                    f"Extract ONLY the pin numbers and pin names visibly printed for package "
+                    f"'{target_package}' in this {region_label} of PDF page {pg}. "
+                    "For QFP/QFN/SOIC/DIP read counter-clockwise from Pin 1; for BGA read A..Z, 1..N. "
+                    f"Set source_page={pg} for every entry. Never invent pins not visible in this crop."
+                )
+                resp, meta = provider.generate_structured(
+                    system_prompt="You are a precision semiconductor IC package diagram reader.",
+                    user_data=f"Target package: {target_package}, PDF page: {pg}, Region: {region_label}",
+                    task_instruction=instruction,
+                    response_model=VisualPinListResponse,
+                    images=[img_bytes],
+                )
+                metas.append(meta)
+                for entry in resp.entries:
+                    p_key = entry.pin_number.strip().upper()
+                    if p_key and p_key not in merged_by_pin:
+                        merged_by_pin[p_key] = entry
+            if merged_by_pin:
+                best_entries = list(merged_by_pin.values())
                 break
 
     return (best_entries, metas)

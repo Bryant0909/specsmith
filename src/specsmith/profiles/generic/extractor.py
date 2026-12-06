@@ -114,7 +114,7 @@ def extract_generic_semantic_llm(
     provider: BaseLLMProvider,
     *,
     profile_version: str = "0.2.0",
-    chunk_size: int = 4,
+    chunk_size: int = 2,
     cache: SpecSmithCache | None = None,
     s2_page_keys: dict[int, str] | None = None,
 ) -> tuple[GenericSemanticSummary, list[GenericKeyValuePair], list[LLMGenerationMeta]]:
@@ -141,7 +141,8 @@ def extract_generic_semantic_llm(
         )
         task_instruction = (
             f"Analyze TARGET EMIT PAGES {window.emit_pages}. "
-            "Produce a concise grounded summary, key_points, named entities, and any key_values "
+            "Produce a concise grounded summary (2-3 sentences), at most 6 key_points, "
+            "at most 10 key named entities, and at most 10 key_values "
             "with exact integer source_pages from the TARGET EMIT PAGES."
         )
         mapping_hash = sha256_bytes(f"generic_semantic:{window.emit_pages}".encode())
