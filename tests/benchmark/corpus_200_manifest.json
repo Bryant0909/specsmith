@@ -1,0 +1,1802 @@
+[
+  {
+    "vendor": "ADI",
+    "category": "adc_dac",
+    "part": "AD7124-4",
+    "url": "https://www.analog.com/media/en/technical-documentation/data-sheets/ad7124-4.pdf",
+    "file": "tests/benchmark/pdfs_200/adi_adc_dac_ad7124-4.pdf",
+    "size_bytes": 5982230,
+    "sha256": "8a9194657efa8d5cbcf906b87c0117924bba3d6f925a5cbf0285027664d4f23c"
+  },
+  {
+    "vendor": "Bosch",
+    "category": "sensor",
+    "part": "BME680",
+    "url": "https://www.bosch-sensortec.com/media/boschsensortec/downloads/datasheets/bst-bme680-ds001.pdf",
+    "file": "tests/benchmark/pdfs_200/bosch_sensor_bme680.pdf",
+    "size_bytes": 1390985,
+    "sha256": "8e42b591a9cabd84ae3377f2ea11e794120e4140dc4f0e4f29a30be3d1f6c9f6"
+  },
+  {
+    "vendor": "Diodes",
+    "category": "discrete",
+    "part": "2N7002K",
+    "url": "https://www.diodes.com/assets/Datasheets/2N7002K.pdf",
+    "file": "tests/benchmark/pdfs_200/diodes_discrete_2n7002k.pdf",
+    "size_bytes": 539413,
+    "sha256": "669e5d68d6458e0879d7396416bdcdb3ef9966ea60f054773d4c891d735aa818"
+  },
+  {
+    "vendor": "Espressif",
+    "category": "rf_module",
+    "part": "ESP32-C3-MINI-1",
+    "url": "https://www.espressif.com/sites/default/files/documentation/esp32-c3-mini-1_datasheet_en.pdf",
+    "file": "tests/benchmark/pdfs_200/espressif_rf_module_esp32-c3-mini-1.pdf",
+    "size_bytes": 1057047,
+    "sha256": "b53790a43866afb431ecc121d1b73d514aea1bf4934906f2eab630310528b1e0"
+  },
+  {
+    "vendor": "NXP",
+    "category": "clock",
+    "part": "PCF8523",
+    "url": "https://www.nxp.com/docs/en/data-sheet/PCF8523.pdf",
+    "file": "tests/benchmark/pdfs_200/nxp_clock_pcf8523.pdf",
+    "size_bytes": 646895,
+    "sha256": "409cb5ca8b0d04bcd4df3f2db463bcf35225b339bca2c5b0ee621636e7d42c3b"
+  },
+  {
+    "vendor": "RaspberryPi",
+    "category": "mcu",
+    "part": "RP2040",
+    "url": "https://datasheets.raspberrypi.com/rp2040/rp2040-datasheet.pdf",
+    "file": "tests/benchmark/pdfs_200/raspberrypi_mcu_rp2040.pdf",
+    "size_bytes": 6780766,
+    "sha256": "a4c31537d6052d2b83a12c0d550b1e0a172ca12a342d3dee40d8d03416028b4d"
+  },
+  {
+    "vendor": "ST",
+    "category": "analog",
+    "part": "LM358",
+    "url": "https://www.st.com/resource/en/datasheet/lm358.pdf",
+    "file": "tests/benchmark/pdfs_200/st_analog_lm358.pdf",
+    "size_bytes": 1098000,
+    "sha256": "40a2550bed90848decd14afdf8413c4dbcf52c94dd4f268581a1bb1cf3e85568"
+  },
+  {
+    "vendor": "Sensirion",
+    "category": "sensor",
+    "part": "SGP40",
+    "url": "https://sensirion.com/media/documents/296373BB/6203C5DF/Sensirion_Gas_Sensors_Datasheet_SGP40.pdf",
+    "file": "tests/benchmark/pdfs_200/sensirion_sensor_sgp40.pdf",
+    "size_bytes": 958382,
+    "sha256": "884db88ab45ae4824474c919e2e6bf940122df19c610ee2493d0b23caac4effb"
+  },
+  {
+    "vendor": "SiliconLabs",
+    "category": "interface",
+    "part": "CP2102",
+    "url": "https://www.silabs.com/documents/public/data-sheets/CP2102-9.pdf",
+    "file": "tests/benchmark/pdfs_200/siliconlabs_interface_cp2102.pdf",
+    "size_bytes": 2172800,
+    "sha256": "f025d9c738e4906544bbae493d5ff4a8d9746df247c92a329f4ed94799220e59"
+  },
+  {
+    "vendor": "TI",
+    "category": "adc_dac",
+    "part": "ADS1015",
+    "url": "https://www.ti.com/lit/ds/symlink/ads1015.pdf",
+    "file": "tests/benchmark/pdfs_200/ti_adc_dac_ads1015.pdf",
+    "size_bytes": 2348550,
+    "sha256": "4617aa3843b16d23264f5eff63b90b1afffefff7af97ae29f0eb8c5a153156d4"
+  },
+  {
+    "vendor": "Vishay",
+    "category": "driver",
+    "part": "VO615A",
+    "url": "https://www.vishay.com/docs/81753/vo615a.pdf",
+    "file": "tests/benchmark/pdfs_200/vishay_driver_vo615a.pdf",
+    "size_bytes": 205293,
+    "sha256": "d9c8d62864bbf7963d6472bffb2d7c7481ff296d21a1803e8e455d46e6b16b7d"
+  },
+  {
+    "vendor": "onsemi",
+    "category": "analog",
+    "part": "LM358-D",
+    "url": "https://www.onsemi.com/pdf/datasheet/lm358-d.pdf",
+    "file": "tests/benchmark/pdfs_200/onsemi_analog_lm358-d.pdf",
+    "size_bytes": 801972,
+    "sha256": "eb7bbeeb037fd5c1de927e93979e031ebb77e8bcdab56aad3291f44fbca2a4e1"
+  },
+  {
+    "vendor": "ADI",
+    "category": "adc_dac",
+    "part": "AD9833",
+    "url": "https://www.analog.com/media/en/technical-documentation/data-sheets/ad9833.pdf",
+    "file": "tests/benchmark/pdfs_200/adi_adc_dac_ad9833.pdf",
+    "size_bytes": 476260,
+    "sha256": "426eb7a26ea9dc0d11743d986411992da46f35d0f8ebca4d324bda7cd628816d"
+  },
+  {
+    "vendor": "Bosch",
+    "category": "sensor",
+    "part": "BMI270",
+    "url": "https://www.bosch-sensortec.com/media/boschsensortec/downloads/datasheets/bst-bmi270-ds000.pdf",
+    "file": "tests/benchmark/pdfs_200/bosch_sensor_bmi270.pdf",
+    "size_bytes": 2636036,
+    "sha256": "0dab40659d3a8598af76a0b2da1fd8a216aeb87254541632c89145f974694af7"
+  },
+  {
+    "vendor": "Diodes",
+    "category": "discrete",
+    "part": "DMG2305UX",
+    "url": "https://www.diodes.com/assets/Datasheets/DMG2305UX.pdf",
+    "file": "tests/benchmark/pdfs_200/diodes_discrete_dmg2305ux.pdf",
+    "size_bytes": 420887,
+    "sha256": "7421a75157a2e700a217d1a20d075216abed29e81192bf7609d3df6dbb08eb2d"
+  },
+  {
+    "vendor": "Espressif",
+    "category": "rf_module",
+    "part": "ESP32-C3-WROOM-02",
+    "url": "https://www.espressif.com/sites/default/files/documentation/esp32-c3-wroom-02_datasheet_en.pdf",
+    "file": "tests/benchmark/pdfs_200/espressif_rf_module_esp32-c3-wroom-02.pdf",
+    "size_bytes": 952496,
+    "sha256": "622db737a711a75e89185aed850f3854c77d515c32ddf0ba9886653663cfdabe"
+  },
+  {
+    "vendor": "NXP",
+    "category": "clock",
+    "part": "PCF8563",
+    "url": "https://www.nxp.com/docs/en/data-sheet/PCF8563.pdf",
+    "file": "tests/benchmark/pdfs_200/nxp_clock_pcf8563.pdf",
+    "size_bytes": 601986,
+    "sha256": "2ed5d1b0a1051d0e81399417c4ff0ced0658fa36e13c0487670f9cb6dfb4f1d4"
+  },
+  {
+    "vendor": "RaspberryPi",
+    "category": "mcu",
+    "part": "RP2350",
+    "url": "https://datasheets.raspberrypi.com/rp2350/rp2350-datasheet.pdf",
+    "file": "tests/benchmark/pdfs_200/raspberrypi_mcu_rp2350.pdf",
+    "size_bytes": 11097563,
+    "sha256": "b048edd5bed92643912697e04c70f3e482c9b7db88375863d21faf1cae09c537"
+  },
+  {
+    "vendor": "ST",
+    "category": "analog",
+    "part": "TS912",
+    "url": "https://www.st.com/resource/en/datasheet/ts912.pdf",
+    "file": "tests/benchmark/pdfs_200/st_analog_ts912.pdf",
+    "size_bytes": 1128693,
+    "sha256": "19f7c122028b0796aeb1eeacb3cd57eec9bd09b2fbe180dfa514b3ceb45789b7"
+  },
+  {
+    "vendor": "Sensirion",
+    "category": "sensor",
+    "part": "SHT3x",
+    "url": "https://sensirion.com/media/documents/213E6A3B/63A5A569/Datasheet_SHT3x_DIS.pdf",
+    "file": "tests/benchmark/pdfs_200/sensirion_sensor_sht3x.pdf",
+    "size_bytes": 810136,
+    "sha256": "095b1853e7f4328f5897c9ca6c392a7dd8b0202eda66b0a2629f9cb840dd496d"
+  },
+  {
+    "vendor": "SiliconLabs",
+    "category": "interface",
+    "part": "CP2102N",
+    "url": "https://www.silabs.com/documents/public/data-sheets/cp2102n-datasheet.pdf",
+    "file": "tests/benchmark/pdfs_200/siliconlabs_interface_cp2102n.pdf",
+    "size_bytes": 2252034,
+    "sha256": "32fbab0ba17f394ab76fbbd8129bddad228c1c486a1693d96ea5905936e437fe"
+  },
+  {
+    "vendor": "TI",
+    "category": "adc_dac",
+    "part": "ADS1115",
+    "url": "https://www.ti.com/lit/ds/symlink/ads1115.pdf",
+    "file": "tests/benchmark/pdfs_200/ti_adc_dac_ads1115.pdf",
+    "size_bytes": 2654255,
+    "sha256": "eefff4d412ce2dcd7e659f47238edc9b2fa02e5971f2625af730502033701834"
+  },
+  {
+    "vendor": "Vishay",
+    "category": "sensor",
+    "part": "VEML7700",
+    "url": "https://www.vishay.com/docs/84286/veml7700.pdf",
+    "file": "tests/benchmark/pdfs_200/vishay_sensor_veml7700.pdf",
+    "size_bytes": 295562,
+    "sha256": "f338cf7d5911828a2f2ac8ae8324049380c852e34aa5afa43ac92c98ffe827d1"
+  },
+  {
+    "vendor": "onsemi",
+    "category": "analog",
+    "part": "LM393-D",
+    "url": "https://www.onsemi.com/pdf/datasheet/lm393-d.pdf",
+    "file": "tests/benchmark/pdfs_200/onsemi_analog_lm393-d.pdf",
+    "size_bytes": 447212,
+    "sha256": "269f1c1ab5b50e73f47afe8012097d9634401635ca54faab8fee449f3afb957f"
+  },
+  {
+    "vendor": "ADI",
+    "category": "analog",
+    "part": "AD620",
+    "url": "https://www.analog.com/media/en/technical-documentation/data-sheets/ad620.pdf",
+    "file": "tests/benchmark/pdfs_200/adi_analog_ad620.pdf",
+    "size_bytes": 426906,
+    "sha256": "83d076a7bf5e92d33826059070fe03b8cf282b84916049fc9513257cac70f2ba"
+  },
+  {
+    "vendor": "Bosch",
+    "category": "sensor",
+    "part": "BMP280",
+    "url": "https://www.bosch-sensortec.com/media/boschsensortec/downloads/datasheets/bst-bmp280-ds001.pdf",
+    "file": "tests/benchmark/pdfs_200/bosch_sensor_bmp280.pdf",
+    "size_bytes": 1162932,
+    "sha256": "473ff27d9df698b4757e36b36209f83b9f637b592c999d5fabe2a9453a488da6"
+  },
+  {
+    "vendor": "Diodes",
+    "category": "discrete",
+    "part": "MMBT2222A",
+    "url": "https://www.diodes.com/assets/Datasheets/MMBT2222A.pdf",
+    "file": "tests/benchmark/pdfs_200/diodes_discrete_mmbt2222a.pdf",
+    "size_bytes": 538825,
+    "sha256": "02047f112848a0d26b37670d1d155b83a5a21248c342fd9b4354d3af8207d68b"
+  },
+  {
+    "vendor": "Espressif",
+    "category": "rf_module",
+    "part": "ESP32-C6-WROOM-1",
+    "url": "https://www.espressif.com/sites/default/files/documentation/esp32-c6-wroom-1_datasheet_en.pdf",
+    "file": "tests/benchmark/pdfs_200/espressif_rf_module_esp32-c6-wroom-1.pdf",
+    "size_bytes": 938372,
+    "sha256": "163020762fa6d499e0c611c5a13e78ad9d4720b421c6bc5e14e16fc748862b73"
+  },
+  {
+    "vendor": "NXP",
+    "category": "interface",
+    "part": "PCA9548A",
+    "url": "https://www.nxp.com/docs/en/data-sheet/PCA9548A.pdf",
+    "file": "tests/benchmark/pdfs_200/nxp_interface_pca9548a.pdf",
+    "size_bytes": 308416,
+    "sha256": "a090b5ec78996babb32d283bbb2a7136ff789e450abd8394fff9f0bf53ddcc92"
+  },
+  {
+    "vendor": "ST",
+    "category": "analog",
+    "part": "TSV911",
+    "url": "https://www.st.com/resource/en/datasheet/tsv911.pdf",
+    "file": "tests/benchmark/pdfs_200/st_analog_tsv911.pdf",
+    "size_bytes": 1966283,
+    "sha256": "ecb86d68f6ad6e4e6a67a1543fc8ba2e25ebb61ac614deabc14b3571dd0ae3eb"
+  },
+  {
+    "vendor": "SiliconLabs",
+    "category": "mcu",
+    "part": "EFM32GG11",
+    "url": "https://www.silabs.com/documents/public/data-sheets/efm32gg11-datasheet.pdf",
+    "file": "tests/benchmark/pdfs_200/siliconlabs_mcu_efm32gg11.pdf",
+    "size_bytes": 4032475,
+    "sha256": "518b7a26d912636395973f3113ebc8b8ec1be395e33bc4ffa25da192f2b8dac3"
+  },
+  {
+    "vendor": "TI",
+    "category": "adc_dac",
+    "part": "ADS1220",
+    "url": "https://www.ti.com/lit/ds/symlink/ads1220.pdf",
+    "file": "tests/benchmark/pdfs_200/ti_adc_dac_ads1220.pdf",
+    "size_bytes": 3240502,
+    "sha256": "218e25810febc1d740287cebe0678d844817a5db9191cba59cb471647ace3ac4"
+  },
+  {
+    "vendor": "onsemi",
+    "category": "analog",
+    "part": "TL431-D",
+    "url": "https://www.onsemi.com/pdf/datasheet/tl431-d.pdf",
+    "file": "tests/benchmark/pdfs_200/onsemi_analog_tl431-d.pdf",
+    "size_bytes": 686403,
+    "sha256": "820db821c4bc2ccf407a6965f9508cb73539e60c26900d90176caea23d87f49e"
+  },
+  {
+    "vendor": "ADI",
+    "category": "analog",
+    "part": "AD8232",
+    "url": "https://www.analog.com/media/en/technical-documentation/data-sheets/ad8232.pdf",
+    "file": "tests/benchmark/pdfs_200/adi_analog_ad8232.pdf",
+    "size_bytes": 685826,
+    "sha256": "6160edfd6c3da86e29673073659bed4af0b87015a1b0d1ad025e1ea5510d4597"
+  },
+  {
+    "vendor": "Bosch",
+    "category": "sensor",
+    "part": "BMP390",
+    "url": "https://www.bosch-sensortec.com/media/boschsensortec/downloads/datasheets/bst-bmp390-ds002.pdf",
+    "file": "tests/benchmark/pdfs_200/bosch_sensor_bmp390.pdf",
+    "size_bytes": 1930878,
+    "sha256": "8dcf0f74449cb1627e865c7f24d328b76c204d8b9621091ede8c6869fb393e48"
+  },
+  {
+    "vendor": "Diodes",
+    "category": "discrete",
+    "part": "MMBT3904",
+    "url": "https://www.diodes.com/assets/Datasheets/MMBT3904.pdf",
+    "file": "tests/benchmark/pdfs_200/diodes_discrete_mmbt3904.pdf",
+    "size_bytes": 349108,
+    "sha256": "483284b10e2a58c8ddafea3c1c3f77388edf9efd394ca30f9559e605f644f2dc"
+  },
+  {
+    "vendor": "Espressif",
+    "category": "rf_module",
+    "part": "ESP32-WROOM-32",
+    "url": "https://www.espressif.com/sites/default/files/documentation/esp32-wroom-32_datasheet_en.pdf",
+    "file": "tests/benchmark/pdfs_200/espressif_rf_module_esp32-wroom-32.pdf",
+    "size_bytes": 619353,
+    "sha256": "fe7dced2f6077f983dcd7df0e72b6f6c8b7b77fd6de2ff1a0efceffe3fd1e1fa"
+  },
+  {
+    "vendor": "NXP",
+    "category": "interface",
+    "part": "PCA9555",
+    "url": "https://www.nxp.com/docs/en/data-sheet/PCA9555.pdf",
+    "file": "tests/benchmark/pdfs_200/nxp_interface_pca9555.pdf",
+    "size_bytes": 264812,
+    "sha256": "9f4f9c0ce4c461d71e0a46858394f830c74daba72bb6616f368af78a39f44b1f"
+  },
+  {
+    "vendor": "ST",
+    "category": "discrete",
+    "part": "BTA16",
+    "url": "https://www.st.com/resource/en/datasheet/bta16.pdf",
+    "file": "tests/benchmark/pdfs_200/st_discrete_bta16.pdf",
+    "size_bytes": 232184,
+    "sha256": "062eb831ce824cadcc23f868f4518144207a5e5c7ced83e44b056929f86ee806"
+  },
+  {
+    "vendor": "SiliconLabs",
+    "category": "mcu",
+    "part": "EFR32BG22",
+    "url": "https://www.silabs.com/documents/public/data-sheets/efr32bg22-datasheet.pdf",
+    "file": "tests/benchmark/pdfs_200/siliconlabs_mcu_efr32bg22.pdf",
+    "size_bytes": 1578395,
+    "sha256": "fa2fb8378a3c1ba56cf0663ebe56a2c0447bf11dbe98629e2e304217e2394010"
+  },
+  {
+    "vendor": "TI",
+    "category": "adc_dac",
+    "part": "ADS1256",
+    "url": "https://www.ti.com/lit/ds/symlink/ads1256.pdf",
+    "file": "tests/benchmark/pdfs_200/ti_adc_dac_ads1256.pdf",
+    "size_bytes": 811009,
+    "sha256": "9da3323db162b59329ec1a865829441ff1605279cd802fe879649b6f54e100e6"
+  },
+  {
+    "vendor": "onsemi",
+    "category": "discrete",
+    "part": "BSS138-D",
+    "url": "https://www.onsemi.com/pdf/datasheet/bss138-d.pdf",
+    "file": "tests/benchmark/pdfs_200/onsemi_discrete_bss138-d.pdf",
+    "size_bytes": 420993,
+    "sha256": "7943c92f99dc880aa4a56c377e601f6df5483f57d05e044e557c2df666a71799"
+  },
+  {
+    "vendor": "ADI",
+    "category": "analog",
+    "part": "AD8421",
+    "url": "https://www.analog.com/media/en/technical-documentation/data-sheets/ad8421.pdf",
+    "file": "tests/benchmark/pdfs_200/adi_analog_ad8421.pdf",
+    "size_bytes": 1080791,
+    "sha256": "991a4ef11cb5dacdd02d84966f2eaa7e1249e36f3d0d7ca9ef76bf8ca20ef587"
+  },
+  {
+    "vendor": "Bosch",
+    "category": "sensor",
+    "part": "BNO055",
+    "url": "https://www.bosch-sensortec.com/media/boschsensortec/downloads/datasheets/bst-bno055-ds000.pdf",
+    "file": "tests/benchmark/pdfs_200/bosch_sensor_bno055.pdf",
+    "size_bytes": 2052876,
+    "sha256": "5bab02a74fb63c261d6e25a05a44c34855f33fdebfd7a775d68705e41d7552f2"
+  },
+  {
+    "vendor": "Diodes",
+    "category": "driver",
+    "part": "AL8860",
+    "url": "https://www.diodes.com/assets/Datasheets/AL8860.pdf",
+    "file": "tests/benchmark/pdfs_200/diodes_driver_al8860.pdf",
+    "size_bytes": 764339,
+    "sha256": "a0c8c9a6524a044bdfca8814fd6be82fa220eb2e72070467991cb4f72b5a65f0"
+  },
+  {
+    "vendor": "Espressif",
+    "category": "soc",
+    "part": "ESP32-C3",
+    "url": "https://www.espressif.com/sites/default/files/documentation/esp32-c3_datasheet_en.pdf",
+    "file": "tests/benchmark/pdfs_200/espressif_soc_esp32-c3.pdf",
+    "size_bytes": 902304,
+    "sha256": "fede706c39ce663c861136724ffe32dff3f1407fa7f2dac18bbd0d21f0634205"
+  },
+  {
+    "vendor": "NXP",
+    "category": "interface",
+    "part": "PCA9685",
+    "url": "https://www.nxp.com/docs/en/data-sheet/PCA9685.pdf",
+    "file": "tests/benchmark/pdfs_200/nxp_interface_pca9685.pdf",
+    "size_bytes": 408783,
+    "sha256": "237d47f339cac4c3a0d56a5f0b4d3c93df71e3eb43f36ac57ea4ff38e6b2e585"
+  },
+  {
+    "vendor": "ST",
+    "category": "discrete",
+    "part": "STP55NF06L",
+    "url": "https://www.st.com/resource/en/datasheet/stp55nf06l.pdf",
+    "file": "tests/benchmark/pdfs_200/st_discrete_stp55nf06l.pdf",
+    "size_bytes": 340945,
+    "sha256": "7e5b235a4d071fd797943bcf9638e9c17cc9b99d071dccd59ae51696f5504f25"
+  },
+  {
+    "vendor": "TI",
+    "category": "adc_dac",
+    "part": "DAC7571",
+    "url": "https://www.ti.com/lit/ds/symlink/dac7571.pdf",
+    "file": "tests/benchmark/pdfs_200/ti_adc_dac_dac7571.pdf",
+    "size_bytes": 1439344,
+    "sha256": "daa60c532de7c4f81e5957107666144ada4bc681787b8a5e6e2e5c29d5a98ce5"
+  },
+  {
+    "vendor": "onsemi",
+    "category": "discrete",
+    "part": "FDN340P-D",
+    "url": "https://www.onsemi.com/pdf/datasheet/fdn340p-d.pdf",
+    "file": "tests/benchmark/pdfs_200/onsemi_discrete_fdn340p-d.pdf",
+    "size_bytes": 332263,
+    "sha256": "a4a9b4cb3386ea24f1334ce0a130f54b7b4af864d87012aca6e332baf882dc3b"
+  },
+  {
+    "vendor": "ADI",
+    "category": "analog",
+    "part": "ADA4528-1_4528-2",
+    "url": "https://www.analog.com/media/en/technical-documentation/data-sheets/ada4528-1_4528-2.pdf",
+    "file": "tests/benchmark/pdfs_200/adi_analog_ada4528-1_4528-2.pdf",
+    "size_bytes": 700822,
+    "sha256": "fce0580e62c03c6e03b5777611bfbbf28574e03bf033de3d691f3c095861592f"
+  },
+  {
+    "vendor": "Diodes",
+    "category": "logic",
+    "part": "74LVC1G04",
+    "url": "https://www.diodes.com/assets/Datasheets/74LVC1G04.pdf",
+    "file": "tests/benchmark/pdfs_200/diodes_logic_74lvc1g04.pdf",
+    "size_bytes": 512270,
+    "sha256": "bd8d1ceb6035a261e89ee1c351d017d34c90e12bb85b7d9b40550019fa17fafa"
+  },
+  {
+    "vendor": "Espressif",
+    "category": "soc",
+    "part": "ESP32-C6",
+    "url": "https://www.espressif.com/sites/default/files/documentation/esp32-c6_datasheet_en.pdf",
+    "file": "tests/benchmark/pdfs_200/espressif_soc_esp32-c6.pdf",
+    "size_bytes": 1003247,
+    "sha256": "c9bf7ece109859a93be2b4d780370478655a7830c0c171cea6670caf8ab3c339"
+  },
+  {
+    "vendor": "NXP",
+    "category": "interface",
+    "part": "PCF8574_PCF8574A",
+    "url": "https://www.nxp.com/docs/en/data-sheet/PCF8574_PCF8574A.pdf",
+    "file": "tests/benchmark/pdfs_200/nxp_interface_pcf8574_pcf8574a.pdf",
+    "size_bytes": 913144,
+    "sha256": "15873fa13e8b9e3baeb924cc5ce845eabf0e1d2671a441feaaa3c4bb56e77013"
+  },
+  {
+    "vendor": "ST",
+    "category": "driver",
+    "part": "L298",
+    "url": "https://www.st.com/resource/en/datasheet/l298.pdf",
+    "file": "tests/benchmark/pdfs_200/st_driver_l298.pdf",
+    "size_bytes": 1473850,
+    "sha256": "d0fab11686343b5db91f84bd4b1dcb7b0c99d940672bc8ddd6fff4e340843551"
+  },
+  {
+    "vendor": "TI",
+    "category": "adc_dac",
+    "part": "DAC8552",
+    "url": "https://www.ti.com/lit/ds/symlink/dac8552.pdf",
+    "file": "tests/benchmark/pdfs_200/ti_adc_dac_dac8552.pdf",
+    "size_bytes": 699778,
+    "sha256": "5b161a84e888b0f41f702c4808fff23c5d979b5486f1c183d66f3803028dbc6d"
+  },
+  {
+    "vendor": "onsemi",
+    "category": "discrete",
+    "part": "MBR0520L-D",
+    "url": "https://www.onsemi.com/pdf/datasheet/mbr0520l-d.pdf",
+    "file": "tests/benchmark/pdfs_200/onsemi_discrete_mbr0520l-d.pdf",
+    "size_bytes": 281858,
+    "sha256": "f61a2fe55ece0ea304c9c27239b926b67f79f062d64d48d0696e2741ea682ca3"
+  },
+  {
+    "vendor": "ADI",
+    "category": "analog",
+    "part": "OP07",
+    "url": "https://www.analog.com/media/en/technical-documentation/data-sheets/op07.pdf",
+    "file": "tests/benchmark/pdfs_200/adi_analog_op07.pdf",
+    "size_bytes": 231373,
+    "sha256": "cf47c2c20102c9bcea3f7298b7493f56c772e516d23c8f20901fffa3ae9845ef"
+  },
+  {
+    "vendor": "Diodes",
+    "category": "power",
+    "part": "AP2112",
+    "url": "https://www.diodes.com/assets/Datasheets/AP2112.pdf",
+    "file": "tests/benchmark/pdfs_200/diodes_power_ap2112.pdf",
+    "size_bytes": 755270,
+    "sha256": "ef8d376f2ec356e29172eb9e053819a0ebdcc576dba7fc9ab0505c568427920f"
+  },
+  {
+    "vendor": "Espressif",
+    "category": "soc",
+    "part": "ESP32-H2",
+    "url": "https://www.espressif.com/sites/default/files/documentation/esp32-h2_datasheet_en.pdf",
+    "file": "tests/benchmark/pdfs_200/espressif_soc_esp32-h2.pdf",
+    "size_bytes": 784226,
+    "sha256": "c93da18527f397cdd2553c072a37f13bb8fba91950bd1cebc18a1be3361b8c9a"
+  },
+  {
+    "vendor": "NXP",
+    "category": "interface",
+    "part": "PCF8575",
+    "url": "https://www.nxp.com/docs/en/data-sheet/PCF8575.pdf",
+    "file": "tests/benchmark/pdfs_200/nxp_interface_pcf8575.pdf",
+    "size_bytes": 118832,
+    "sha256": "a16b4b309fbc9bc31a18bfc0323b491fb49da614a02a563999cc977109124686"
+  },
+  {
+    "vendor": "ST",
+    "category": "driver",
+    "part": "L6387E",
+    "url": "https://www.st.com/resource/en/datasheet/l6387e.pdf",
+    "file": "tests/benchmark/pdfs_200/st_driver_l6387e.pdf",
+    "size_bytes": 378087,
+    "sha256": "64ba451a43fc2340b479e3772e4636d82f6702a702c90554ea485f485f0eb5dc"
+  },
+  {
+    "vendor": "TI",
+    "category": "analog",
+    "part": "INA128",
+    "url": "https://www.ti.com/lit/ds/symlink/ina128.pdf",
+    "file": "tests/benchmark/pdfs_200/ti_analog_ina128.pdf",
+    "size_bytes": 2793289,
+    "sha256": "739ef0eb9b6eae946ec18be4ffbed3444b40c286999b09b7556c10f11136c668"
+  },
+  {
+    "vendor": "onsemi",
+    "category": "discrete",
+    "part": "NDP6020P-D",
+    "url": "https://www.onsemi.com/pdf/datasheet/ndp6020p-d.pdf",
+    "file": "tests/benchmark/pdfs_200/onsemi_discrete_ndp6020p-d.pdf",
+    "size_bytes": 234481,
+    "sha256": "c4cb0e24f533796739b10d8e324438236371783411449256de4cd780204feb7f"
+  },
+  {
+    "vendor": "ADI",
+    "category": "audio",
+    "part": "MAX98357A-MAX98357B",
+    "url": "https://www.analog.com/media/en/technical-documentation/data-sheets/max98357a-max98357b.pdf",
+    "file": "tests/benchmark/pdfs_200/adi_audio_max98357a-max98357b.pdf",
+    "size_bytes": 3933655,
+    "sha256": "dea228ad619901d34c2f5f106243bdb9b9e95e38989d4d66fd6c6c489bfa6f1c"
+  },
+  {
+    "vendor": "Diodes",
+    "category": "power",
+    "part": "AP2210",
+    "url": "https://www.diodes.com/assets/Datasheets/AP2210.pdf",
+    "file": "tests/benchmark/pdfs_200/diodes_power_ap2210.pdf",
+    "size_bytes": 726814,
+    "sha256": "8d83ef61593fff5ef0ad0f0d767fa53f7e459b6bf64acd48fbfea8165dc81e22"
+  },
+  {
+    "vendor": "Espressif",
+    "category": "soc",
+    "part": "ESP32-P4",
+    "url": "https://www.espressif.com/sites/default/files/documentation/esp32-p4_datasheet_en.pdf",
+    "file": "tests/benchmark/pdfs_200/espressif_soc_esp32-p4.pdf",
+    "size_bytes": 1576185,
+    "sha256": "fb4f3e91cc2ac519ec08cdec3dac9cb62b546cf5402ead1c5b83595a21bb6bc6"
+  },
+  {
+    "vendor": "NXP",
+    "category": "interface",
+    "part": "SC16IS740_750_760",
+    "url": "https://www.nxp.com/docs/en/data-sheet/SC16IS740_750_760.pdf",
+    "file": "tests/benchmark/pdfs_200/nxp_interface_sc16is740_750_760.pdf",
+    "size_bytes": 758123,
+    "sha256": "805796f4b2fd33e64c2fac8bf6e71319f03a6e2246981089c00c7e1c8bd7de06"
+  },
+  {
+    "vendor": "ST",
+    "category": "driver",
+    "part": "L6470",
+    "url": "https://www.st.com/resource/en/datasheet/l6470.pdf",
+    "file": "tests/benchmark/pdfs_200/st_driver_l6470.pdf",
+    "size_bytes": 1063205,
+    "sha256": "4b94ab59eec713720bca3976a268c872a3be9ac5aefccb512ea62bc909f5f35b"
+  },
+  {
+    "vendor": "TI",
+    "category": "analog",
+    "part": "INA219",
+    "url": "https://www.ti.com/lit/ds/symlink/ina219.pdf",
+    "file": "tests/benchmark/pdfs_200/ti_analog_ina219.pdf",
+    "size_bytes": 892731,
+    "sha256": "58004eda854d07478e6fc6f4398c114f60a3bcf18d4877471c7c1a306d1fa1cb"
+  },
+  {
+    "vendor": "onsemi",
+    "category": "driver",
+    "part": "FAN7392-D",
+    "url": "https://www.onsemi.com/pdf/datasheet/fan7392-d.pdf",
+    "file": "tests/benchmark/pdfs_200/onsemi_driver_fan7392-d.pdf",
+    "size_bytes": 495579,
+    "sha256": "54787d9f6edef15ccfb89fff0f15a99762c4ae79ecadde0812591ba9d9f86dff"
+  },
+  {
+    "vendor": "ADI",
+    "category": "clock",
+    "part": "DS3231",
+    "url": "https://www.analog.com/media/en/technical-documentation/data-sheets/ds3231.pdf",
+    "file": "tests/benchmark/pdfs_200/adi_clock_ds3231.pdf",
+    "size_bytes": 843828,
+    "sha256": "dc81cd89bee82d0c57b654d6315e03dec913fb8fe753cc80b2a3f1cca71cbb34"
+  },
+  {
+    "vendor": "Diodes",
+    "category": "power",
+    "part": "AP33772",
+    "url": "https://www.diodes.com/assets/Datasheets/AP33772.pdf",
+    "file": "tests/benchmark/pdfs_200/diodes_power_ap33772.pdf",
+    "size_bytes": 699135,
+    "sha256": "72eded3936930d681d3a95fbf1ec8a4fc3a6f5fcf9624d5171df25f87cdcdd62"
+  },
+  {
+    "vendor": "Espressif",
+    "category": "soc",
+    "part": "ESP32-S2",
+    "url": "https://www.espressif.com/sites/default/files/documentation/esp32-s2_datasheet_en.pdf",
+    "file": "tests/benchmark/pdfs_200/espressif_soc_esp32-s2.pdf",
+    "size_bytes": 838510,
+    "sha256": "7c0c54f11e79cc77b09ae070221f056e2c21a3746a8f3a23a0371c4efcf8e02d"
+  },
+  {
+    "vendor": "NXP",
+    "category": "interface",
+    "part": "TJA1021",
+    "url": "https://www.nxp.com/docs/en/data-sheet/TJA1021.pdf",
+    "file": "tests/benchmark/pdfs_200/nxp_interface_tja1021.pdf",
+    "size_bytes": 348733,
+    "sha256": "1cb631220e12e8396a750504f88b2e6b4aec80daa9641445be5ea6c2a5b0729c"
+  },
+  {
+    "vendor": "ST",
+    "category": "driver",
+    "part": "STSPIN220",
+    "url": "https://www.st.com/resource/en/datasheet/stspin220.pdf",
+    "file": "tests/benchmark/pdfs_200/st_driver_stspin220.pdf",
+    "size_bytes": 901556,
+    "sha256": "18988f8570fb532ab4732f0967547e97272a697d2a595b46d6f8f3a058f8ddc4"
+  },
+  {
+    "vendor": "TI",
+    "category": "analog",
+    "part": "INA226",
+    "url": "https://www.ti.com/lit/ds/symlink/ina226.pdf",
+    "file": "tests/benchmark/pdfs_200/ti_analog_ina226.pdf",
+    "size_bytes": 1516957,
+    "sha256": "d47ac326aebaaa45c5502c2a1000c8441e37808e8d3a0c961f8349827e705dcb"
+  },
+  {
+    "vendor": "onsemi",
+    "category": "memory",
+    "part": "CAT24C256-D",
+    "url": "https://www.onsemi.com/pdf/datasheet/cat24c256-d.pdf",
+    "file": "tests/benchmark/pdfs_200/onsemi_memory_cat24c256-d.pdf",
+    "size_bytes": 308483,
+    "sha256": "28c35d13e3b8935303d8db186793786f237ce29caf997f0a8fada60361daa202"
+  },
+  {
+    "vendor": "ADI",
+    "category": "interface",
+    "part": "ADM3053",
+    "url": "https://www.analog.com/media/en/technical-documentation/data-sheets/adm3053.pdf",
+    "file": "tests/benchmark/pdfs_200/adi_interface_adm3053.pdf",
+    "size_bytes": 727909,
+    "sha256": "13bd42575febc4ced215a60eeda88beffea20b934d0009a0bb098dd877c2db85"
+  },
+  {
+    "vendor": "Diodes",
+    "category": "power",
+    "part": "AZ1117C",
+    "url": "https://www.diodes.com/assets/Datasheets/AZ1117C.pdf",
+    "file": "tests/benchmark/pdfs_200/diodes_power_az1117c.pdf",
+    "size_bytes": 1124339,
+    "sha256": "8333717aa7b5f90f696796c152f79322bba53f188b6eda6d87c73121f7b1e558"
+  },
+  {
+    "vendor": "Espressif",
+    "category": "soc",
+    "part": "ESP32-S3",
+    "url": "https://www.espressif.com/sites/default/files/documentation/esp32-s3_datasheet_en.pdf",
+    "file": "tests/benchmark/pdfs_200/espressif_soc_esp32-s3.pdf",
+    "size_bytes": 1098115,
+    "sha256": "2d5a7cb7fd559d8d972bd88db32669c0196d23f22d7afaafb0f63d099b589a3f"
+  },
+  {
+    "vendor": "NXP",
+    "category": "interface",
+    "part": "TJA1042",
+    "url": "https://www.nxp.com/docs/en/data-sheet/TJA1042.pdf",
+    "file": "tests/benchmark/pdfs_200/nxp_interface_tja1042.pdf",
+    "size_bytes": 430573,
+    "sha256": "098092f92bcda321a1dd69843042b3af2a97cfa8862d8df05cfbed67debc75f6"
+  },
+  {
+    "vendor": "ST",
+    "category": "driver",
+    "part": "STSPIN32F0",
+    "url": "https://www.st.com/resource/en/datasheet/stspin32f0.pdf",
+    "file": "tests/benchmark/pdfs_200/st_driver_stspin32f0.pdf",
+    "size_bytes": 842098,
+    "sha256": "726cc4ed0a21ef8a48a918882f418c94b67e6dc14fe9395daa042544bc06f776"
+  },
+  {
+    "vendor": "TI",
+    "category": "analog",
+    "part": "INA240",
+    "url": "https://www.ti.com/lit/ds/symlink/ina240.pdf",
+    "file": "tests/benchmark/pdfs_200/ti_analog_ina240.pdf",
+    "size_bytes": 1935358,
+    "sha256": "0ed9568bacb908c3d8476ddc2dd1e76134995ed2af1d55590d950b9f1daa64e9"
+  },
+  {
+    "vendor": "onsemi",
+    "category": "power",
+    "part": "FUSB302B-D",
+    "url": "https://www.onsemi.com/pdf/datasheet/fusb302b-d.pdf",
+    "file": "tests/benchmark/pdfs_200/onsemi_power_fusb302b-d.pdf",
+    "size_bytes": 1202488,
+    "sha256": "9c957ec66a5df27a5c2e3e3117b968605049b2589434f611a00c9020ff5137ed"
+  },
+  {
+    "vendor": "ADI",
+    "category": "interface",
+    "part": "ADUM3160",
+    "url": "https://www.analog.com/media/en/technical-documentation/data-sheets/adum3160.pdf",
+    "file": "tests/benchmark/pdfs_200/adi_interface_adum3160.pdf",
+    "size_bytes": 387619,
+    "sha256": "339238edd188daff7be738dac4edea32861368c38c50fbf8ab4a73efa96f8edd"
+  },
+  {
+    "vendor": "Diodes",
+    "category": "power",
+    "part": "PAM2305",
+    "url": "https://www.diodes.com/assets/Datasheets/PAM2305.pdf",
+    "file": "tests/benchmark/pdfs_200/diodes_power_pam2305.pdf",
+    "size_bytes": 3494888,
+    "sha256": "0c9b155f15fba4dfd2e1c0051c90979b84386a5642c2a3818bd56b9841ac1c75"
+  },
+  {
+    "vendor": "Espressif",
+    "category": "soc",
+    "part": "ESP32",
+    "url": "https://www.espressif.com/sites/default/files/documentation/esp32_datasheet_en.pdf",
+    "file": "tests/benchmark/pdfs_200/espressif_soc_esp32.pdf",
+    "size_bytes": 989523,
+    "sha256": "a7917e6b47528c9dcab06837a49d452e582751335797db879f1cf2d17cd29adf"
+  },
+  {
+    "vendor": "NXP",
+    "category": "interface",
+    "part": "TJA1050",
+    "url": "https://www.nxp.com/docs/en/data-sheet/TJA1050.pdf",
+    "file": "tests/benchmark/pdfs_200/nxp_interface_tja1050.pdf",
+    "size_bytes": 120091,
+    "sha256": "f95c1ffa13e4d80e63e520a7d842cc8bcd98f8c945cf8939d51b31368d0f77a0"
+  },
+  {
+    "vendor": "ST",
+    "category": "driver",
+    "part": "VNQ7050AJ",
+    "url": "https://www.st.com/resource/en/datasheet/vnq7050aj.pdf",
+    "file": "tests/benchmark/pdfs_200/st_driver_vnq7050aj.pdf",
+    "size_bytes": 1720995,
+    "sha256": "0abcb6c50ada152ed36f4fc6da98cccb52d31f7bc561a97b6e840929b80dcbff"
+  },
+  {
+    "vendor": "TI",
+    "category": "analog",
+    "part": "LM324",
+    "url": "https://www.ti.com/lit/ds/symlink/lm324.pdf",
+    "file": "tests/benchmark/pdfs_200/ti_analog_lm324.pdf",
+    "size_bytes": 3960059,
+    "sha256": "8161ad748420ae0594ad1919a34b34acd4858b822c04a8066b5fc95ddbda8963"
+  },
+  {
+    "vendor": "onsemi",
+    "category": "power",
+    "part": "LM317-D",
+    "url": "https://www.onsemi.com/pdf/datasheet/lm317-d.pdf",
+    "file": "tests/benchmark/pdfs_200/onsemi_power_lm317-d.pdf",
+    "size_bytes": 427329,
+    "sha256": "6491a6bc3ba84d6133cc8c4d2aa8e8f33c8beec0d946eebb9aded08099f9d11f"
+  },
+  {
+    "vendor": "ADI",
+    "category": "interface",
+    "part": "MAX31855",
+    "url": "https://www.analog.com/media/en/technical-documentation/data-sheets/max31855.pdf",
+    "file": "tests/benchmark/pdfs_200/adi_interface_max31855.pdf",
+    "size_bytes": 575400,
+    "sha256": "0da8c21e66d26950f16b5dee20d09e9aff3b017d5d34156808deccd0ad6567ec"
+  },
+  {
+    "vendor": "Diodes",
+    "category": "power",
+    "part": "PAM8403",
+    "url": "https://www.diodes.com/assets/Datasheets/PAM8403.pdf",
+    "file": "tests/benchmark/pdfs_200/diodes_power_pam8403.pdf",
+    "size_bytes": 521193,
+    "sha256": "9d853d04cace827e5349bd89cbf412292b855089669c7910cf0c062940c735b1"
+  },
+  {
+    "vendor": "NXP",
+    "category": "interface",
+    "part": "TJA1051",
+    "url": "https://www.nxp.com/docs/en/data-sheet/TJA1051.pdf",
+    "file": "tests/benchmark/pdfs_200/nxp_interface_tja1051.pdf",
+    "size_bytes": 209490,
+    "sha256": "6637cd500dda3c1c951ce29bed7fe909f11f9a3bef64b096dbb486827add9f11"
+  },
+  {
+    "vendor": "ST",
+    "category": "interface",
+    "part": "ST25DV04K",
+    "url": "https://www.st.com/resource/en/datasheet/st25dv04k.pdf",
+    "file": "tests/benchmark/pdfs_200/st_interface_st25dv04k.pdf",
+    "size_bytes": 8836777,
+    "sha256": "83c5dcd20cfab2afe8fa4b5dc3110d922351aa0e760ff8c80caa49e392154333"
+  },
+  {
+    "vendor": "TI",
+    "category": "analog",
+    "part": "LM358",
+    "url": "https://www.ti.com/lit/ds/symlink/lm358.pdf",
+    "file": "tests/benchmark/pdfs_200/ti_analog_lm358.pdf",
+    "size_bytes": 4150759,
+    "sha256": "122f7f758102187e208c90cdae82e1a07d24ec0942c6f15758bbd6c3e0a38248"
+  },
+  {
+    "vendor": "onsemi",
+    "category": "power",
+    "part": "MC34063A-D",
+    "url": "https://www.onsemi.com/pdf/datasheet/mc34063a-d.pdf",
+    "file": "tests/benchmark/pdfs_200/onsemi_power_mc34063a-d.pdf",
+    "size_bytes": 1713550,
+    "sha256": "e6a9a0ab680239a0b99c1437dfe9a60645c1b35f695c4b7725e44c6ba13424fc"
+  },
+  {
+    "vendor": "ADI",
+    "category": "interface",
+    "part": "MAX31865",
+    "url": "https://www.analog.com/media/en/technical-documentation/data-sheets/max31865.pdf",
+    "file": "tests/benchmark/pdfs_200/adi_interface_max31865.pdf",
+    "size_bytes": 861533,
+    "sha256": "88f540410eb8c2ac4c051594c92927fc8c5876446bec1c2448934fc2605395f7"
+  },
+  {
+    "vendor": "NXP",
+    "category": "mcu",
+    "part": "LPC111X",
+    "url": "https://www.nxp.com/docs/en/data-sheet/LPC111X.pdf",
+    "file": "tests/benchmark/pdfs_200/nxp_mcu_lpc111x.pdf",
+    "size_bytes": 2655234,
+    "sha256": "7def5af2a3708dae599cb896d53193860a97f5a6ea1312851db4e7478d47dc91"
+  },
+  {
+    "vendor": "ST",
+    "category": "mcu",
+    "part": "STM32C011F6",
+    "url": "https://www.st.com/resource/en/datasheet/stm32c011f6.pdf",
+    "file": "tests/benchmark/pdfs_200/st_mcu_stm32c011f6.pdf",
+    "size_bytes": 2052207,
+    "sha256": "e392b1542086b25f6bcb8856b6c0467aa3ec10e31f03bdafca74796485c531fe"
+  },
+  {
+    "vendor": "TI",
+    "category": "analog",
+    "part": "NE5532",
+    "url": "https://www.ti.com/lit/ds/symlink/ne5532.pdf",
+    "file": "tests/benchmark/pdfs_200/ti_analog_ne5532.pdf",
+    "size_bytes": 1080659,
+    "sha256": "d9ab074bb64a1a0374f2c353f0b7854ee55e8a95e6de44c336a1084749fdbcb0"
+  },
+  {
+    "vendor": "onsemi",
+    "category": "power",
+    "part": "NCP1117-D",
+    "url": "https://www.onsemi.com/pdf/datasheet/ncp1117-d.pdf",
+    "file": "tests/benchmark/pdfs_200/onsemi_power_ncp1117-d.pdf",
+    "size_bytes": 1750668,
+    "sha256": "d51e724955aba04f24068464a940c122ac366d60ba191dcc3271e2e116a62ecd"
+  },
+  {
+    "vendor": "ADI",
+    "category": "interface",
+    "part": "MAX7219-MAX7221",
+    "url": "https://www.analog.com/media/en/technical-documentation/data-sheets/max7219-max7221.pdf",
+    "file": "tests/benchmark/pdfs_200/adi_interface_max7219-max7221.pdf",
+    "size_bytes": 1379413,
+    "sha256": "7585bd4469c4355ea7e7d7193710605f2ab96afa14491c377420d057f9c8d5eb"
+  },
+  {
+    "vendor": "NXP",
+    "category": "mcu",
+    "part": "LPC1769_68_67_66_65_64_63",
+    "url": "https://www.nxp.com/docs/en/data-sheet/LPC1769_68_67_66_65_64_63.pdf",
+    "file": "tests/benchmark/pdfs_200/nxp_mcu_lpc1769_68_67_66_65_64_63.pdf",
+    "size_bytes": 3197728,
+    "sha256": "dc8a0fffe9859bd5a4af4a2dd865bb11bc594a932f06722fba5baf579f16e54f"
+  },
+  {
+    "vendor": "ST",
+    "category": "mcu",
+    "part": "STM32F030F4",
+    "url": "https://www.st.com/resource/en/datasheet/stm32f030f4.pdf",
+    "file": "tests/benchmark/pdfs_200/st_mcu_stm32f030f4.pdf",
+    "size_bytes": 2004523,
+    "sha256": "f8039b4a4746829275f62d9d4955a29753a668ae3664ef34a18f14360c199d41"
+  },
+  {
+    "vendor": "TI",
+    "category": "analog",
+    "part": "OPA2134",
+    "url": "https://www.ti.com/lit/ds/symlink/opa2134.pdf",
+    "file": "tests/benchmark/pdfs_200/ti_analog_opa2134.pdf",
+    "size_bytes": 1482135,
+    "sha256": "ede0a2dfc224c765e4198acd7784efec08e8e0ae17098d896bd0d557033945b7"
+  },
+  {
+    "vendor": "onsemi",
+    "category": "power",
+    "part": "NCP160-D",
+    "url": "https://www.onsemi.com/pdf/datasheet/ncp160-d.pdf",
+    "file": "tests/benchmark/pdfs_200/onsemi_power_ncp160-d.pdf",
+    "size_bytes": 1258077,
+    "sha256": "8d1c9677ee36ee88b454aaf278a5bd7d8a806a1f593274a50a8de3148d38c9bd"
+  },
+  {
+    "vendor": "ADI",
+    "category": "mcu",
+    "part": "ADUCM360_361",
+    "url": "https://www.analog.com/media/en/technical-documentation/data-sheets/aducm360_361.pdf",
+    "file": "tests/benchmark/pdfs_200/adi_mcu_aducm360_361.pdf",
+    "size_bytes": 524864,
+    "sha256": "adc87df062846190d5894804bb83652cbb17bf30998fa80ab025fb97307d57de"
+  },
+  {
+    "vendor": "NXP",
+    "category": "rf",
+    "part": "NTAG213_215_216",
+    "url": "https://www.nxp.com/docs/en/data-sheet/NTAG213_215_216.pdf",
+    "file": "tests/benchmark/pdfs_200/nxp_rf_ntag213_215_216.pdf",
+    "size_bytes": 1657320,
+    "sha256": "8c2a81e144d1123ee0a9c3ddd4876144fd11e299893032315c4a34fbbc6b2ed1"
+  },
+  {
+    "vendor": "ST",
+    "category": "mcu",
+    "part": "STM32F072CB",
+    "url": "https://www.st.com/resource/en/datasheet/stm32f072cb.pdf",
+    "file": "tests/benchmark/pdfs_200/st_mcu_stm32f072cb.pdf",
+    "size_bytes": 2158858,
+    "sha256": "b01391f094699aeb6a4d952b587c06d13a81a0d300161342efa0534f6695ef08"
+  },
+  {
+    "vendor": "TI",
+    "category": "analog",
+    "part": "OPA2376",
+    "url": "https://www.ti.com/lit/ds/symlink/opa2376.pdf",
+    "file": "tests/benchmark/pdfs_200/ti_analog_opa2376.pdf",
+    "size_bytes": 1697246,
+    "sha256": "3c28e2d74508a2295882ebbe8e15439639aea4c620fe58ec263a516fd37f537f"
+  },
+  {
+    "vendor": "onsemi",
+    "category": "power",
+    "part": "NCV8163-D",
+    "url": "https://www.onsemi.com/pdf/datasheet/ncv8163-d.pdf",
+    "file": "tests/benchmark/pdfs_200/onsemi_power_ncv8163-d.pdf",
+    "size_bytes": 1204081,
+    "sha256": "f0360d5a0bbb1ec3cd1e800fa995749310ff83de46f19cb49db43261f62a357a"
+  },
+  {
+    "vendor": "ADI",
+    "category": "power",
+    "part": "ADM7150",
+    "url": "https://www.analog.com/media/en/technical-documentation/data-sheets/adm7150.pdf",
+    "file": "tests/benchmark/pdfs_200/adi_power_adm7150.pdf",
+    "size_bytes": 830977,
+    "sha256": "8c494e2a6e3928ea5ceb09e3e0a30dfd690787e2148cf12fa1a429e11cf44a58"
+  },
+  {
+    "vendor": "ST",
+    "category": "mcu",
+    "part": "STM32F103C8",
+    "url": "https://www.st.com/resource/en/datasheet/stm32f103c8.pdf",
+    "file": "tests/benchmark/pdfs_200/st_mcu_stm32f103c8.pdf",
+    "size_bytes": 1965230,
+    "sha256": "1e54ce18e6c34c5b4a78986f26e245e143748c721009fc9af5953795c30686bc"
+  },
+  {
+    "vendor": "TI",
+    "category": "analog",
+    "part": "OPA333",
+    "url": "https://www.ti.com/lit/ds/symlink/opa333.pdf",
+    "file": "tests/benchmark/pdfs_200/ti_analog_opa333.pdf",
+    "size_bytes": 1944688,
+    "sha256": "cd5571f3446fd2e784d2e88d4a646bf021a529a48bdf8147eb281f34cca5b5e3"
+  },
+  {
+    "vendor": "ADI",
+    "category": "power",
+    "part": "ADP151",
+    "url": "https://www.analog.com/media/en/technical-documentation/data-sheets/adp151.pdf",
+    "file": "tests/benchmark/pdfs_200/adi_power_adp151.pdf",
+    "size_bytes": 1824844,
+    "sha256": "9de3bb3e2302ff62f4c84d8a7733dbe28ac4077ebc85074adce07c210eab4445"
+  },
+  {
+    "vendor": "ST",
+    "category": "mcu",
+    "part": "STM32F205RB",
+    "url": "https://www.st.com/resource/en/datasheet/stm32f205rb.pdf",
+    "file": "tests/benchmark/pdfs_200/st_mcu_stm32f205rb.pdf",
+    "size_bytes": 2940142,
+    "sha256": "774f5ff3acf8fdf57aaed4543da017f03576473abffe24b205a70d748752add5"
+  },
+  {
+    "vendor": "TI",
+    "category": "analog",
+    "part": "TL072",
+    "url": "https://www.ti.com/lit/ds/symlink/tl072.pdf",
+    "file": "tests/benchmark/pdfs_200/ti_analog_tl072.pdf",
+    "size_bytes": 6081648,
+    "sha256": "d6e672f79ba4941d864de72e5d93983e5fd3dbe50f3bcbaac3d83d5007333689"
+  },
+  {
+    "vendor": "ADI",
+    "category": "power",
+    "part": "LT3045",
+    "url": "https://www.analog.com/media/en/technical-documentation/data-sheets/lt3045.pdf",
+    "file": "tests/benchmark/pdfs_200/adi_power_lt3045.pdf",
+    "size_bytes": 4667103,
+    "sha256": "9132e595759a58a0920e7c63997872df02ca9ce598ead76c6f7a31051405eba6"
+  },
+  {
+    "vendor": "ST",
+    "category": "mcu",
+    "part": "STM32F303CB",
+    "url": "https://www.st.com/resource/en/datasheet/stm32f303cb.pdf",
+    "file": "tests/benchmark/pdfs_200/st_mcu_stm32f303cb.pdf",
+    "size_bytes": 2208566,
+    "sha256": "46c415ce4e7e8ebdf8b2e7aff3e5c8735ee8f565064ab45d13604b94f5074528"
+  },
+  {
+    "vendor": "TI",
+    "category": "analog",
+    "part": "TLV9062",
+    "url": "https://www.ti.com/lit/ds/symlink/tlv9062.pdf",
+    "file": "tests/benchmark/pdfs_200/ti_analog_tlv9062.pdf",
+    "size_bytes": 8131061,
+    "sha256": "886beb416b9396aeda7b289a677503edd80c3d566795d460e68df46f0251bda7"
+  },
+  {
+    "vendor": "ADI",
+    "category": "power",
+    "part": "LT3080",
+    "url": "https://www.analog.com/media/en/technical-documentation/data-sheets/lt3080.pdf",
+    "file": "tests/benchmark/pdfs_200/adi_power_lt3080.pdf",
+    "size_bytes": 1350069,
+    "sha256": "c548d356f315706f987818403e898ad4f11d7bc7771b67aa3d3507a0788536ec"
+  },
+  {
+    "vendor": "ST",
+    "category": "mcu",
+    "part": "STM32F407VG",
+    "url": "https://www.st.com/resource/en/datasheet/stm32f407vg.pdf",
+    "file": "tests/benchmark/pdfs_200/st_mcu_stm32f407vg.pdf",
+    "size_bytes": 2792056,
+    "sha256": "1f41b4fa49a9960215ebb76cd0a75f20241db82eed60d308345a80463caeed22"
+  },
+  {
+    "vendor": "TI",
+    "category": "driver",
+    "part": "DRV8323",
+    "url": "https://www.ti.com/lit/ds/symlink/drv8323.pdf",
+    "file": "tests/benchmark/pdfs_200/ti_driver_drv8323.pdf",
+    "size_bytes": 4524709,
+    "sha256": "1f0e4231093b6bc299f814b345c3aa51d705a9518b296b138b90d2649735f484"
+  },
+  {
+    "vendor": "ADI",
+    "category": "power",
+    "part": "LTC3780",
+    "url": "https://www.analog.com/media/en/technical-documentation/data-sheets/ltc3780.pdf",
+    "file": "tests/benchmark/pdfs_200/adi_power_ltc3780.pdf",
+    "size_bytes": 376011,
+    "sha256": "5f0df822e83495d38d64a9850d9f5218d64f3754ec8b700a772995b0a3e9e68e"
+  },
+  {
+    "vendor": "ST",
+    "category": "mcu",
+    "part": "STM32F411CE",
+    "url": "https://www.st.com/resource/en/datasheet/stm32f411ce.pdf",
+    "file": "tests/benchmark/pdfs_200/st_mcu_stm32f411ce.pdf",
+    "size_bytes": 2151969,
+    "sha256": "d1a6c24c17fad99dc1cce858e91475d7c53ab1bc029e1c119bb3e60f0e92a64c"
+  },
+  {
+    "vendor": "TI",
+    "category": "driver",
+    "part": "DRV8825",
+    "url": "https://www.ti.com/lit/ds/symlink/drv8825.pdf",
+    "file": "tests/benchmark/pdfs_200/ti_driver_drv8825.pdf",
+    "size_bytes": 1440069,
+    "sha256": "89082db6394fb0bc8115bfc7f2842c6cea83b2cd92fa297cfcefbda5da8d4179"
+  },
+  {
+    "vendor": "ADI",
+    "category": "power",
+    "part": "LTM4644",
+    "url": "https://www.analog.com/media/en/technical-documentation/data-sheets/ltm4644.pdf",
+    "file": "tests/benchmark/pdfs_200/adi_power_ltm4644.pdf",
+    "size_bytes": 2652949,
+    "sha256": "0834c74bdf34d9e0a5c5c0db05c4f3462a01cf8e95c8d8d1116d3d45adcd6ac4"
+  },
+  {
+    "vendor": "ST",
+    "category": "mcu",
+    "part": "STM32F767ZI",
+    "url": "https://www.st.com/resource/en/datasheet/stm32f767zi.pdf",
+    "file": "tests/benchmark/pdfs_200/st_mcu_stm32f767zi.pdf",
+    "size_bytes": 3549741,
+    "sha256": "c8996762772dd1b02dd3cc40aa17d9e5962134d0354f59fcf8fe0d14090918e1"
+  },
+  {
+    "vendor": "TI",
+    "category": "driver",
+    "part": "DRV8833",
+    "url": "https://www.ti.com/lit/ds/symlink/drv8833.pdf",
+    "file": "tests/benchmark/pdfs_200/ti_driver_drv8833.pdf",
+    "size_bytes": 1009440,
+    "sha256": "3e400e333f08f1b93ec99a2d52a6af2a864e88462cc892282208548d9e9f0de4"
+  },
+  {
+    "vendor": "ADI",
+    "category": "rf",
+    "part": "ADF4351",
+    "url": "https://www.analog.com/media/en/technical-documentation/data-sheets/adf4351.pdf",
+    "file": "tests/benchmark/pdfs_200/adi_rf_adf4351.pdf",
+    "size_bytes": 1960110,
+    "sha256": "32ce8cd172cb0e1880a1a8f6c7d02484545db0b2c210b7e152f813766985506f"
+  },
+  {
+    "vendor": "ST",
+    "category": "mcu",
+    "part": "STM32G071CB",
+    "url": "https://www.st.com/resource/en/datasheet/stm32g071cb.pdf",
+    "file": "tests/benchmark/pdfs_200/st_mcu_stm32g071cb.pdf",
+    "size_bytes": 3287914,
+    "sha256": "a83ee1377da65257fe5e7d09a2da8027ecff1bce0594a2176b18cddca47fa7cc"
+  },
+  {
+    "vendor": "TI",
+    "category": "driver",
+    "part": "L293D",
+    "url": "https://www.ti.com/lit/ds/symlink/l293d.pdf",
+    "file": "tests/benchmark/pdfs_200/ti_driver_l293d.pdf",
+    "size_bytes": 395247,
+    "sha256": "ee1e8923495a2c0d0e8c0184de344b424b4e665cc68c7e5e882c6fd2eed55158"
+  },
+  {
+    "vendor": "ADI",
+    "category": "sensor",
+    "part": "ADT7420",
+    "url": "https://www.analog.com/media/en/technical-documentation/data-sheets/adt7420.pdf",
+    "file": "tests/benchmark/pdfs_200/adi_sensor_adt7420.pdf",
+    "size_bytes": 445096,
+    "sha256": "e506f327da4d2aa5862687eed954a9c961fcf39938f54febdd759dedcc25e890"
+  },
+  {
+    "vendor": "ST",
+    "category": "mcu",
+    "part": "STM32G431CB",
+    "url": "https://www.st.com/resource/en/datasheet/stm32g431cb.pdf",
+    "file": "tests/benchmark/pdfs_200/st_mcu_stm32g431cb.pdf",
+    "size_bytes": 2654849,
+    "sha256": "c2e903e3de4b05c0b5d77e5bfda037ce65e8652c41f7a4fe092f6893c870f6e9"
+  },
+  {
+    "vendor": "TI",
+    "category": "driver",
+    "part": "UCC21520",
+    "url": "https://www.ti.com/lit/ds/symlink/ucc21520.pdf",
+    "file": "tests/benchmark/pdfs_200/ti_driver_ucc21520.pdf",
+    "size_bytes": 2527695,
+    "sha256": "9fa909613e47da0f18592efd501b78b7eff435c289bcf2db1e84e7e3190085c3"
+  },
+  {
+    "vendor": "ADI",
+    "category": "sensor",
+    "part": "ADXL345",
+    "url": "https://www.analog.com/media/en/technical-documentation/data-sheets/adxl345.pdf",
+    "file": "tests/benchmark/pdfs_200/adi_sensor_adxl345.pdf",
+    "size_bytes": 1487158,
+    "sha256": "87ae2212498c35a6759d8732adee0ec9b9d8d60fa95688bc5904f1f07ceb8ff6"
+  },
+  {
+    "vendor": "ST",
+    "category": "mcu",
+    "part": "STM32G474RE",
+    "url": "https://www.st.com/resource/en/datasheet/stm32g474re.pdf",
+    "file": "tests/benchmark/pdfs_200/st_mcu_stm32g474re.pdf",
+    "size_bytes": 3062163,
+    "sha256": "b018e20dbe34b63a43e49365518b186ef0e0e8e899deeabc1c9f53a3a10c1add"
+  },
+  {
+    "vendor": "TI",
+    "category": "driver",
+    "part": "UCC27517",
+    "url": "https://www.ti.com/lit/ds/symlink/ucc27517.pdf",
+    "file": "tests/benchmark/pdfs_200/ti_driver_ucc27517.pdf",
+    "size_bytes": 1222591,
+    "sha256": "6b7b8c088746010dfbce36367a03de3e971a91bd6fb705adad0c6258d44bf90c"
+  },
+  {
+    "vendor": "ADI",
+    "category": "sensor",
+    "part": "ADXL362",
+    "url": "https://www.analog.com/media/en/technical-documentation/data-sheets/adxl362.pdf",
+    "file": "tests/benchmark/pdfs_200/adi_sensor_adxl362.pdf",
+    "size_bytes": 1728067,
+    "sha256": "895468ab604df0a02c9f9c9cee31531eac764980f8ebc1812fbe61d9d6b1172b"
+  },
+  {
+    "vendor": "ST",
+    "category": "mcu",
+    "part": "STM32H743VI",
+    "url": "https://www.st.com/resource/en/datasheet/stm32h743vi.pdf",
+    "file": "tests/benchmark/pdfs_200/st_mcu_stm32h743vi.pdf",
+    "size_bytes": 7075281,
+    "sha256": "f6e620179006c8c4d497b477ba065edc89c6dd9ac24d9debb3362910651f42ee"
+  },
+  {
+    "vendor": "TI",
+    "category": "driver",
+    "part": "ULN2003A",
+    "url": "https://www.ti.com/lit/ds/symlink/uln2003a.pdf",
+    "file": "tests/benchmark/pdfs_200/ti_driver_uln2003a.pdf",
+    "size_bytes": 1850862,
+    "sha256": "ba83a908675b45c41e84fb06ea390efb10f4b7a358edfee656f87a968dd1d62f"
+  },
+  {
+    "vendor": "ADI",
+    "category": "sensor",
+    "part": "DS18B20",
+    "url": "https://www.analog.com/media/en/technical-documentation/data-sheets/ds18b20.pdf",
+    "file": "tests/benchmark/pdfs_200/adi_sensor_ds18b20.pdf",
+    "size_bytes": 392186,
+    "sha256": "066c8a3c7e9222c49e84488840d5cfe9dd109cf0da6ab4a55480cebac8f97f76"
+  },
+  {
+    "vendor": "ST",
+    "category": "mcu",
+    "part": "STM32L051K8",
+    "url": "https://www.st.com/resource/en/datasheet/stm32l051k8.pdf",
+    "file": "tests/benchmark/pdfs_200/st_mcu_stm32l051k8.pdf",
+    "size_bytes": 2036264,
+    "sha256": "232fdca5c41218a1e2146a9441cca7e8638c0451d08bc8b13985a740eaf3d3f1"
+  },
+  {
+    "vendor": "TI",
+    "category": "interface",
+    "part": "DP83848I",
+    "url": "https://www.ti.com/lit/ds/symlink/dp83848i.pdf",
+    "file": "tests/benchmark/pdfs_200/ti_interface_dp83848i.pdf",
+    "size_bytes": 2794011,
+    "sha256": "26f73bda03a2f5dbdf550fee7c823cc4c68cf8abed14b2cb833932979636d149"
+  },
+  {
+    "vendor": "ST",
+    "category": "mcu",
+    "part": "STM32L151C8",
+    "url": "https://www.st.com/resource/en/datasheet/stm32l151c8.pdf",
+    "file": "tests/benchmark/pdfs_200/st_mcu_stm32l151c8.pdf",
+    "size_bytes": 2130759,
+    "sha256": "5223296de36fe9040a2dc4c18c5a5f7126cd727d0246a6ed0e44a06f0cfd2380"
+  },
+  {
+    "vendor": "TI",
+    "category": "interface",
+    "part": "ISO1042",
+    "url": "https://www.ti.com/lit/ds/symlink/iso1042.pdf",
+    "file": "tests/benchmark/pdfs_200/ti_interface_iso1042.pdf",
+    "size_bytes": 2508181,
+    "sha256": "6b8f06c3db2e7bd8f5febd6b1b60b94614f3bc1571528be9dcc6df7a7fd6623e"
+  },
+  {
+    "vendor": "ST",
+    "category": "mcu",
+    "part": "STM32L432KC",
+    "url": "https://www.st.com/resource/en/datasheet/stm32l432kc.pdf",
+    "file": "tests/benchmark/pdfs_200/st_mcu_stm32l432kc.pdf",
+    "size_bytes": 2244768,
+    "sha256": "411517499bfbb10cfedea93c4b9f61418c662d94599a8b811df0c8773fbdd735"
+  },
+  {
+    "vendor": "TI",
+    "category": "interface",
+    "part": "ISO7741",
+    "url": "https://www.ti.com/lit/ds/symlink/iso7741.pdf",
+    "file": "tests/benchmark/pdfs_200/ti_interface_iso7741.pdf",
+    "size_bytes": 2398713,
+    "sha256": "2ca99c9d6fcbe47346bff00f5019b441f20c6ab6e270926a709f04f729912a1f"
+  },
+  {
+    "vendor": "ST",
+    "category": "mcu",
+    "part": "STM32L476RG",
+    "url": "https://www.st.com/resource/en/datasheet/stm32l476rg.pdf",
+    "file": "tests/benchmark/pdfs_200/st_mcu_stm32l476rg.pdf",
+    "size_bytes": 5509345,
+    "sha256": "a45a857e3aa75ac166dd532c76d76d5dd8377b9c5bf6f15c03c9cf85aeec0f65"
+  },
+  {
+    "vendor": "TI",
+    "category": "interface",
+    "part": "MAX3232",
+    "url": "https://www.ti.com/lit/ds/symlink/max3232.pdf",
+    "file": "tests/benchmark/pdfs_200/ti_interface_max3232.pdf",
+    "size_bytes": 1784086,
+    "sha256": "f8497fd138dd31accec7a08d77d79218dd982325eb2d985fd04b3f6573818849"
+  },
+  {
+    "vendor": "ST",
+    "category": "mcu",
+    "part": "STM32U575VI",
+    "url": "https://www.st.com/resource/en/datasheet/stm32u575vi.pdf",
+    "file": "tests/benchmark/pdfs_200/st_mcu_stm32u575vi.pdf",
+    "size_bytes": 4789425,
+    "sha256": "f3de0b5e62ad45ed46bdaf8dbebec358edae1fd3305c558c5835589085454345"
+  },
+  {
+    "vendor": "TI",
+    "category": "interface",
+    "part": "PCF8574",
+    "url": "https://www.ti.com/lit/ds/symlink/pcf8574.pdf",
+    "file": "tests/benchmark/pdfs_200/ti_interface_pcf8574.pdf",
+    "size_bytes": 2613289,
+    "sha256": "aa702374d2958a5660fd738380320353dacdc14f54ebe375185ab783be78ff52"
+  },
+  {
+    "vendor": "ST",
+    "category": "mcu",
+    "part": "STM32WB55RG",
+    "url": "https://www.st.com/resource/en/datasheet/stm32wb55rg.pdf",
+    "file": "tests/benchmark/pdfs_200/st_mcu_stm32wb55rg.pdf",
+    "size_bytes": 2896353,
+    "sha256": "820c6608d3d7309c1fd62b8542e57f7814a4bf6f100e46d3dd90d86df5aa13c6"
+  },
+  {
+    "vendor": "TI",
+    "category": "interface",
+    "part": "SN65HVD230",
+    "url": "https://www.ti.com/lit/ds/symlink/sn65hvd230.pdf",
+    "file": "tests/benchmark/pdfs_200/ti_interface_sn65hvd230.pdf",
+    "size_bytes": 812033,
+    "sha256": "e98fc0c59168c035d7958111924dae7e21e46ab45bdfd6400aef048299d6d716"
+  },
+  {
+    "vendor": "ST",
+    "category": "mcu",
+    "part": "STM32WL55JC",
+    "url": "https://www.st.com/resource/en/datasheet/stm32wl55jc.pdf",
+    "file": "tests/benchmark/pdfs_200/st_mcu_stm32wl55jc.pdf",
+    "size_bytes": 3168476,
+    "sha256": "22b710f5d7d8929fa423bf3e1ef2afabbbd7712b31acf1bed108ed98f05d902a"
+  },
+  {
+    "vendor": "TI",
+    "category": "interface",
+    "part": "TCA9548A",
+    "url": "https://www.ti.com/lit/ds/symlink/tca9548a.pdf",
+    "file": "tests/benchmark/pdfs_200/ti_interface_tca9548a.pdf",
+    "size_bytes": 2772549,
+    "sha256": "2137822fd7128945ea44e83f4e100a932b30964d763715eeffe217ee6080a2dc"
+  },
+  {
+    "vendor": "ST",
+    "category": "mcu",
+    "part": "STM8L151C8",
+    "url": "https://www.st.com/resource/en/datasheet/stm8l151c8.pdf",
+    "file": "tests/benchmark/pdfs_200/st_mcu_stm8l151c8.pdf",
+    "size_bytes": 3039021,
+    "sha256": "193f2133f3d81d2bbd9f025b5b4c440d13e1b8e6e444cbde44b5d0c386fa2c78"
+  },
+  {
+    "vendor": "TI",
+    "category": "interface",
+    "part": "TCAN1042-Q1",
+    "url": "https://www.ti.com/lit/ds/symlink/tcan1042-q1.pdf",
+    "file": "tests/benchmark/pdfs_200/ti_interface_tcan1042-q1.pdf",
+    "size_bytes": 2045937,
+    "sha256": "594092614f8a40eeb6db6eb965c2d02549d55746a491ec6e9ba462d0ef8da463"
+  },
+  {
+    "vendor": "ST",
+    "category": "mcu",
+    "part": "STM8S003F3",
+    "url": "https://www.st.com/resource/en/datasheet/stm8s003f3.pdf",
+    "file": "tests/benchmark/pdfs_200/st_mcu_stm8s003f3.pdf",
+    "size_bytes": 1542433,
+    "sha256": "1a0775fefcda1553ffea5216b60acdb9566e487f60aad8afa5c859a32acaa8f2"
+  },
+  {
+    "vendor": "TI",
+    "category": "interface",
+    "part": "TUSB320",
+    "url": "https://www.ti.com/lit/ds/symlink/tusb320.pdf",
+    "file": "tests/benchmark/pdfs_200/ti_interface_tusb320.pdf",
+    "size_bytes": 1601733,
+    "sha256": "1306e448c3f3b169f3b90854710033b9a1aede1d04ba35088f3d2e3ed260d2c4"
+  },
+  {
+    "vendor": "ST",
+    "category": "mcu",
+    "part": "STM8S103F3",
+    "url": "https://www.st.com/resource/en/datasheet/stm8s103f3.pdf",
+    "file": "tests/benchmark/pdfs_200/st_mcu_stm8s103f3.pdf",
+    "size_bytes": 1827766,
+    "sha256": "a76d5daacf237b294c94952376344c4f0a94f7c72d00bd28bf25267b4fef28d0"
+  },
+  {
+    "vendor": "TI",
+    "category": "interface",
+    "part": "TXB0108",
+    "url": "https://www.ti.com/lit/ds/symlink/txb0108.pdf",
+    "file": "tests/benchmark/pdfs_200/ti_interface_txb0108.pdf",
+    "size_bytes": 2952873,
+    "sha256": "8f8720b78129d8b4f2ba45ec53cfa16cb511185019ae24eb25253422cf650556"
+  },
+  {
+    "vendor": "ST",
+    "category": "memory",
+    "part": "M24C64-W",
+    "url": "https://www.st.com/resource/en/datasheet/m24c64-w.pdf",
+    "file": "tests/benchmark/pdfs_200/st_memory_m24c64-w.pdf",
+    "size_bytes": 1357577,
+    "sha256": "c95123bad692fd893d79b66bd17551a0b22f7e2b7ce255ee002f052a6d65627a"
+  },
+  {
+    "vendor": "TI",
+    "category": "interface",
+    "part": "TXS0108E",
+    "url": "https://www.ti.com/lit/ds/symlink/txs0108e.pdf",
+    "file": "tests/benchmark/pdfs_200/ti_interface_txs0108e.pdf",
+    "size_bytes": 2620548,
+    "sha256": "55d31ed7b22e7a188c96b52a4320bf85f81ce03f408dff9378e1432d7722a53d"
+  },
+  {
+    "vendor": "ST",
+    "category": "memory",
+    "part": "M95256-W",
+    "url": "https://www.st.com/resource/en/datasheet/m95256-w.pdf",
+    "file": "tests/benchmark/pdfs_200/st_memory_m95256-w.pdf",
+    "size_bytes": 617411,
+    "sha256": "99ec9499565013365054f2a46d991feab73d40e5f92c30f872bee946ba2e0482"
+  },
+  {
+    "vendor": "TI",
+    "category": "logic",
+    "part": "CD4017B",
+    "url": "https://www.ti.com/lit/ds/symlink/cd4017b.pdf",
+    "file": "tests/benchmark/pdfs_200/ti_logic_cd4017b.pdf",
+    "size_bytes": 1015184,
+    "sha256": "bbb6f63e1110f9053191d091b179f0032becac857b4e1469a0c4e6616ad74bd5"
+  },
+  {
+    "vendor": "ST",
+    "category": "power",
+    "part": "L78",
+    "url": "https://www.st.com/resource/en/datasheet/l78.pdf",
+    "file": "tests/benchmark/pdfs_200/st_power_l78.pdf",
+    "size_bytes": 3251121,
+    "sha256": "ccba643d1b7ced872f7048c58d32edf23cc165febedc984a8592254c47b0ca1a"
+  },
+  {
+    "vendor": "TI",
+    "category": "logic",
+    "part": "CD74HC4067",
+    "url": "https://www.ti.com/lit/ds/symlink/cd74hc4067.pdf",
+    "file": "tests/benchmark/pdfs_200/ti_logic_cd74hc4067.pdf",
+    "size_bytes": 2097081,
+    "sha256": "be0091cbec79831f5ced7d5d42016eadb88b8fad431a1d460a94b9f4f98a421d"
+  },
+  {
+    "vendor": "ST",
+    "category": "power",
+    "part": "LD1117",
+    "url": "https://www.st.com/resource/en/datasheet/ld1117.pdf",
+    "file": "tests/benchmark/pdfs_200/st_power_ld1117.pdf",
+    "size_bytes": 1634512,
+    "sha256": "4fd8415a20d932fdc1de5be99e1aa5d2af1546f05c0a785a047ff93420364348"
+  },
+  {
+    "vendor": "TI",
+    "category": "logic",
+    "part": "SN74HC595",
+    "url": "https://www.ti.com/lit/ds/symlink/sn74hc595.pdf",
+    "file": "tests/benchmark/pdfs_200/ti_logic_sn74hc595.pdf",
+    "size_bytes": 2710710,
+    "sha256": "5a6a5aeecc79a2d4bf4e15aae681e0f99cb13b54d6524be253a6844c898eeb0d"
+  },
+  {
+    "vendor": "ST",
+    "category": "power",
+    "part": "LD39050",
+    "url": "https://www.st.com/resource/en/datasheet/ld39050.pdf",
+    "file": "tests/benchmark/pdfs_200/st_power_ld39050.pdf",
+    "size_bytes": 1179123,
+    "sha256": "3b8efe78effed4528cdad1b91f87eccf0d96779dd72926cf440209c7b46ca9c5"
+  },
+  {
+    "vendor": "TI",
+    "category": "logic",
+    "part": "SN74LVC1G125",
+    "url": "https://www.ti.com/lit/ds/symlink/sn74lvc1g125.pdf",
+    "file": "tests/benchmark/pdfs_200/ti_logic_sn74lvc1g125.pdf",
+    "size_bytes": 3056649,
+    "sha256": "1098d46e4565695e9823a08309bc581e2c9ead26b19e99a43a011a38642b27ca"
+  },
+  {
+    "vendor": "ST",
+    "category": "power",
+    "part": "ST1S10",
+    "url": "https://www.st.com/resource/en/datasheet/st1s10.pdf",
+    "file": "tests/benchmark/pdfs_200/st_power_st1s10.pdf",
+    "size_bytes": 1950814,
+    "sha256": "ca494d95d94841cb663deee65b2fa3eb32e4fb0532f92172389f4d7391a64cbd"
+  },
+  {
+    "vendor": "TI",
+    "category": "mcu",
+    "part": "CC1310",
+    "url": "https://www.ti.com/lit/ds/symlink/cc1310.pdf",
+    "file": "tests/benchmark/pdfs_200/ti_mcu_cc1310.pdf",
+    "size_bytes": 3451892,
+    "sha256": "a1c039a723924352d7b6322879da34ef1875d7c4d09323f4da152c2f828f0cd3"
+  },
+  {
+    "vendor": "ST",
+    "category": "power",
+    "part": "STUSB4500",
+    "url": "https://www.st.com/resource/en/datasheet/stusb4500.pdf",
+    "file": "tests/benchmark/pdfs_200/st_power_stusb4500.pdf",
+    "size_bytes": 2007449,
+    "sha256": "82d6080e6d3e994f0969f4f018039d1f0871db9f6793c80c09e63e80325029e8"
+  },
+  {
+    "vendor": "TI",
+    "category": "mcu",
+    "part": "CC2652R",
+    "url": "https://www.ti.com/lit/ds/symlink/cc2652r.pdf",
+    "file": "tests/benchmark/pdfs_200/ti_mcu_cc2652r.pdf",
+    "size_bytes": 2540422,
+    "sha256": "cb731fa1b385843df30d44e290396ff899c1846da84625ce54267e5648122685"
+  },
+  {
+    "vendor": "ST",
+    "category": "sensor",
+    "part": "HTS221",
+    "url": "https://www.st.com/resource/en/datasheet/hts221.pdf",
+    "file": "tests/benchmark/pdfs_200/st_sensor_hts221.pdf",
+    "size_bytes": 774496,
+    "sha256": "5fdb3e71a30d4c28c956380ed81c673734aaf630f94d66a9de1b3dd38585d7af"
+  },
+  {
+    "vendor": "TI",
+    "category": "mcu",
+    "part": "CC3220S",
+    "url": "https://www.ti.com/lit/ds/symlink/cc3220s.pdf",
+    "file": "tests/benchmark/pdfs_200/ti_mcu_cc3220s.pdf",
+    "size_bytes": 3146014,
+    "sha256": "b982a744a2d763647993407ec5d3a5ed94a25208a2278d555a2dae5763a71d9e"
+  },
+  {
+    "vendor": "ST",
+    "category": "sensor",
+    "part": "IIS3DWB",
+    "url": "https://www.st.com/resource/en/datasheet/iis3dwb.pdf",
+    "file": "tests/benchmark/pdfs_200/st_sensor_iis3dwb.pdf",
+    "size_bytes": 3329593,
+    "sha256": "c73d5e0c9b9ec498955e4d409d2f1009e7a7949f36194001e1bd0fadc12f44df"
+  },
+  {
+    "vendor": "TI",
+    "category": "mcu",
+    "part": "MSP430F5529",
+    "url": "https://www.ti.com/lit/ds/symlink/msp430f5529.pdf",
+    "file": "tests/benchmark/pdfs_200/ti_mcu_msp430f5529.pdf",
+    "size_bytes": 4499411,
+    "sha256": "c52ea36ffcc3f660b7c1b407e4f339ba6cbc441c48668876ce2a7ccbd132d528"
+  },
+  {
+    "vendor": "ST",
+    "category": "sensor",
+    "part": "ISM330DHCX",
+    "url": "https://www.st.com/resource/en/datasheet/ism330dhcx.pdf",
+    "file": "tests/benchmark/pdfs_200/st_sensor_ism330dhcx.pdf",
+    "size_bytes": 2597969,
+    "sha256": "4ebd304610da62f31775389ee3ce1a98f596b1331114959e9e052b3f602de8fa"
+  },
+  {
+    "vendor": "TI",
+    "category": "mcu",
+    "part": "MSP430FR2355",
+    "url": "https://www.ti.com/lit/ds/symlink/msp430fr2355.pdf",
+    "file": "tests/benchmark/pdfs_200/ti_mcu_msp430fr2355.pdf",
+    "size_bytes": 3267833,
+    "sha256": "d4640c5acc5db397e7628bff95c055f3744cac32d54670198f1b33439001f44b"
+  },
+  {
+    "vendor": "ST",
+    "category": "sensor",
+    "part": "LIS2DW12",
+    "url": "https://www.st.com/resource/en/datasheet/lis2dw12.pdf",
+    "file": "tests/benchmark/pdfs_200/st_sensor_lis2dw12.pdf",
+    "size_bytes": 3215600,
+    "sha256": "5208623aa91c63a33be0e930518c20f5210c4eb76932350f35369687ae1d0dd5"
+  },
+  {
+    "vendor": "TI",
+    "category": "mcu",
+    "part": "MSP430G2553",
+    "url": "https://www.ti.com/lit/ds/symlink/msp430g2553.pdf",
+    "file": "tests/benchmark/pdfs_200/ti_mcu_msp430g2553.pdf",
+    "size_bytes": 2003760,
+    "sha256": "a9eaa2a79e39d64962190079491bfd3c0f3a2898f1a781d8ffc5962add767ac0"
+  },
+  {
+    "vendor": "ST",
+    "category": "sensor",
+    "part": "LIS3DH",
+    "url": "https://www.st.com/resource/en/datasheet/lis3dh.pdf",
+    "file": "tests/benchmark/pdfs_200/st_sensor_lis3dh.pdf",
+    "size_bytes": 1056997,
+    "sha256": "852bfcf1a993f04cc147f26a26612a22fdc307c234f3e53d2c24c850ad421533"
+  },
+  {
+    "vendor": "TI",
+    "category": "mcu",
+    "part": "MSPM0C1104",
+    "url": "https://www.ti.com/lit/ds/symlink/mspm0c1104.pdf",
+    "file": "tests/benchmark/pdfs_200/ti_mcu_mspm0c1104.pdf",
+    "size_bytes": 2660067,
+    "sha256": "74e16a2a921001859fab6e75fe2c969e69d8345ebab1ce3aeb39c19a6ee2b009"
+  },
+  {
+    "vendor": "ST",
+    "category": "sensor",
+    "part": "LPS22HB",
+    "url": "https://www.st.com/resource/en/datasheet/lps22hb.pdf",
+    "file": "tests/benchmark/pdfs_200/st_sensor_lps22hb.pdf",
+    "size_bytes": 1527385,
+    "sha256": "b64e342cb6f703926efaba1a6924fa3312a5b4d8ef811f54bc2d98b72e80d4fa"
+  },
+  {
+    "vendor": "TI",
+    "category": "mcu",
+    "part": "MSPM0G3507",
+    "url": "https://www.ti.com/lit/ds/symlink/mspm0g3507.pdf",
+    "file": "tests/benchmark/pdfs_200/ti_mcu_mspm0g3507.pdf",
+    "size_bytes": 5356071,
+    "sha256": "6023387253e7b682fa7cb26041622929db60b3fef200dfafaa927ba122f5b623"
+  },
+  {
+    "vendor": "ST",
+    "category": "sensor",
+    "part": "LSM6DSO",
+    "url": "https://www.st.com/resource/en/datasheet/lsm6dso.pdf",
+    "file": "tests/benchmark/pdfs_200/st_sensor_lsm6dso.pdf",
+    "size_bytes": 7704496,
+    "sha256": "dd899e37f2fc33b8592fbf6b5b9d9caa94b47c455d4d2edc3512ba2a5c3f0055"
+  },
+  {
+    "vendor": "TI",
+    "category": "mcu",
+    "part": "MSPM0L1306",
+    "url": "https://www.ti.com/lit/ds/symlink/mspm0l1306.pdf",
+    "file": "tests/benchmark/pdfs_200/ti_mcu_mspm0l1306.pdf",
+    "size_bytes": 2756185,
+    "sha256": "725e3636300968cac8fbe6365ccc259bd5ae612e1b4c0e71d415b7171caae63d"
+  },
+  {
+    "vendor": "ST",
+    "category": "sensor",
+    "part": "STTS22H",
+    "url": "https://www.st.com/resource/en/datasheet/stts22h.pdf",
+    "file": "tests/benchmark/pdfs_200/st_sensor_stts22h.pdf",
+    "size_bytes": 1725256,
+    "sha256": "3f6937595517c4f738021037942e7d19d5b7c84cfe4e9b7e8635fcc06ff783fe"
+  },
+  {
+    "vendor": "TI",
+    "category": "mcu",
+    "part": "TM4C123GH6PM",
+    "url": "https://www.ti.com/lit/ds/symlink/tm4c123gh6pm.pdf",
+    "file": "tests/benchmark/pdfs_200/ti_mcu_tm4c123gh6pm.pdf",
+    "size_bytes": 8664462,
+    "sha256": "108350fb9d6cabfcb581d65e7cc7ab54fc197aa9a23cad17e13772c7dbd2930b"
+  },
+  {
+    "vendor": "ST",
+    "category": "sensor",
+    "part": "VL53L0X",
+    "url": "https://www.st.com/resource/en/datasheet/vl53l0x.pdf",
+    "file": "tests/benchmark/pdfs_200/st_sensor_vl53l0x.pdf",
+    "size_bytes": 2234827,
+    "sha256": "f0ae51414474d311bc24c60cd77bfff968ea5c2b3765b2fb2a390b3078dd49be"
+  },
+  {
+    "vendor": "TI",
+    "category": "mcu",
+    "part": "TMS320F28379D",
+    "url": "https://www.ti.com/lit/ds/symlink/tms320f28379d.pdf",
+    "file": "tests/benchmark/pdfs_200/ti_mcu_tms320f28379d.pdf",
+    "size_bytes": 6155549,
+    "sha256": "c2870194cbf1bb25279c251680db80e020fb7944adaecc239ccf97c361ae2706"
+  },
+  {
+    "vendor": "ST",
+    "category": "sensor",
+    "part": "VL53L1X",
+    "url": "https://www.st.com/resource/en/datasheet/vl53l1x.pdf",
+    "file": "tests/benchmark/pdfs_200/st_sensor_vl53l1x.pdf",
+    "size_bytes": 3206368,
+    "sha256": "b7f4174afaff82a82b5af68746e2df6f946a0de6733608e376b320a8cee6034a"
+  },
+  {
+    "vendor": "TI",
+    "category": "power",
+    "part": "BQ24075",
+    "url": "https://www.ti.com/lit/ds/symlink/bq24075.pdf",
+    "file": "tests/benchmark/pdfs_200/ti_power_bq24075.pdf",
+    "size_bytes": 3739103,
+    "sha256": "4fe4e4f9855501f83b400c6932e3098439e51c50539e40dc45b44a8d509e8db1"
+  },
+  {
+    "vendor": "ST",
+    "category": "sensor",
+    "part": "VL53L5CX",
+    "url": "https://www.st.com/resource/en/datasheet/vl53l5cx.pdf",
+    "file": "tests/benchmark/pdfs_200/st_sensor_vl53l5cx.pdf",
+    "size_bytes": 2582429,
+    "sha256": "34999dcf5ea4483065c4245e6908e6529b46e31f26f1f40e124d3a453d65d6af"
+  },
+  {
+    "vendor": "TI",
+    "category": "power",
+    "part": "BQ25620",
+    "url": "https://www.ti.com/lit/ds/symlink/bq25620.pdf",
+    "file": "tests/benchmark/pdfs_200/ti_power_bq25620.pdf",
+    "size_bytes": 3740083,
+    "sha256": "c22135ccb7e3845220e978c071a7f611eb1ae0dbebccface58961ce8077c9e22"
+  }
+]

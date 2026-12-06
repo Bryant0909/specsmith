@@ -1,0 +1,42 @@
+name: SpecSmith CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  quality-and-tests:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.11", "3.12", "3.13"]
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python ${{ matrix.python-version }}
+        uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+          cache: pip
+
+      - name: Install SpecSmith core + dev dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -e ".[dev]"
+
+      - name: Ruff lint check
+        run: ruff check .
+
+      - name: Strict Mypy static type check
+        run: mypy src/
+
+      - name: Run offline unit & SKILL contract tests
+        run: pytest --cov=specsmith --cov-report=term-missing
+
+      - name: Audited SPDX License Hygiene Gate
+        run: python scripts/check_licenses.py

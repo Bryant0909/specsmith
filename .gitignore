@@ -1,0 +1,32 @@
+# Python environments & caches
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+dist/
+build/
+*.egg-info/
+
+# SpecSmith local caches, runs & secrets
+.env
+.env.*
+.specsmith_cache/
+runs/
+
+# Never commit binary PDFs or benchmark downloads into Git
+*.pdf
+*.PDF
+tests/benchmark/pdfs/
+tests/benchmark/pdfs_200/
+
+# OS & editor files
+.DS_Store
+.vscode/
+.idea/
+*.swp

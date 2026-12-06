@@ -1,0 +1,133 @@
+[build-system]
+requires = ["hatchling>=1.25.0"]
+build-backend = "hatchling.build"
+
+[project]
+name = "specsmith"
+version = "0.1.0"
+description = "Local-first, zero-paid-API, stage-gated PDF parsing engine with deterministic verification and per-stage audit skills."
+readme = "README.md"
+license = "Apache-2.0"
+requires-python = ">=3.11"
+authors = [
+    { name = "SpecSmith Contributors" }
+]
+keywords = [
+    "pdf",
+    "datasheet",
+    "pinout",
+    "parser",
+    "verification",
+    "local-first",
+    "hardware",
+    "mcp",
+]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Intended Audience :: Developers",
+    "Intended Audience :: Science/Research",
+    "License :: OSI Approved :: Apache Software License",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Topic :: Scientific/Engineering :: Electronic Design Automation (EDA)",
+    "Typing :: Typed",
+]
+
+# Core dependencies: 100% commercial-friendly (MIT / Apache-2.0 / BSD / ISC / HPND / MPL-2.0)
+# STRICTLY NO AGPL/GPL/LGPL packages (no PyMuPDF/fitz, no MinerU, no easyocr).
+dependencies = [
+    "pypdf>=5.0.0",
+    "pypdfium2>=4.30.0",
+    "pdfplumber>=0.11.4",
+    "pydantic>=2.7.0",
+    "pydantic-settings>=2.5.0",
+    "typer>=0.12.5",
+    "rich>=13.9.0",
+    "openpyxl>=3.1.5",
+    "httpx>=0.27.2",
+    "filelock>=3.16.0",
+]
+
+[project.optional-dependencies]
+ocr = [
+    "rapidocr>=2.0.0",
+    "onnxruntime>=1.19.0",
+    "numpy>=1.26.0",
+]
+docling = [
+    "docling>=2.15.0",
+]
+mcp = [
+    "mcp>=1.2.0",
+]
+cloud = [
+    "google-genai>=1.0.0",
+    "openai>=1.55.0",
+]
+dev = [
+    "pytest>=8.3.0",
+    "pytest-cov>=6.0.0",
+    "ruff>=0.8.0",
+    "mypy>=1.13.0",
+    "pip-licenses>=5.0.0",
+]
+
+[project.scripts]
+specsmith = "specsmith.cli:app"
+specsmith-mcp = "specsmith.mcp_server:main"
+
+[project.entry-points."specsmith.profiles"]
+"datasheet.pinout" = "specsmith.profiles.datasheet_pinout.profile:DatasheetPinoutProfile"
+"generic" = "specsmith.profiles.generic.profile:GenericDocumentProfile"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/specsmith"]
+
+[tool.ruff]
+target-version = "py311"
+line-length = 100
+src = ["src", "tests"]
+
+[tool.ruff.lint]
+select = [
+    "E",   # pycodestyle errors
+    "W",   # pycodestyle warnings
+    "F",   # pyflakes
+    "I",   # isort
+    "B",   # flake8-bugbear
+    "UP",  # pyupgrade
+    "SIM", # flake8-simplify
+    "RUF", # ruff-specific rules
+]
+ignore = ["E501"]
+
+[tool.ruff.lint.isort]
+known-first-party = ["specsmith", "tests"]
+
+[tool.mypy]
+python_version = "3.11"
+strict = true
+warn_return_any = true
+warn_unused_configs = true
+disallow_untyped_defs = true
+mypy_path = "src"
+packages = ["specsmith"]
+
+[[tool.mypy.overrides]]
+module = ["pypdfium2", "openpyxl", "openpyxl.*"]
+ignore_missing_imports = true
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+addopts = "-q --strict-markers"
+
+[tool.coverage.run]
+source = ["src/specsmith"]
+branch = true
+
+[tool.coverage.report]
+show_missing = true
+skip_covered = false
