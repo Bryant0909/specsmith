@@ -48,6 +48,13 @@ _PACKAGE_DISCRETE_RE = re.compile(
     r"TO-(?:92|126|220(?:AB|FP)?|247|251|252|262|263)|D2PAK|D²PAK|DPAK))\b",
     re.IGNORECASE,
 )
+_FAMILY_MIN_PINS: dict[str, int] = {
+    "SO": 6, "SOP": 6, "SOIC": 6, "MSOP": 6, "VSSOP": 6, "QSOP": 14, "SSOP": 8,
+    "TSSOP": 8, "HTSSOP": 8, "DIP": 4, "PDIP": 4, "CDIP": 4, "CERDIP": 4,
+    "DFN": 4, "WDFN": 4, "TDFN": 4, "UDFN": 4, "SON": 4, "WSON": 4, "VSON": 4,
+    "QFN": 8, "VQFN": 8, "WQFN": 8, "UQFN": 8, "HVQFN": 8, "UFQFPN": 8, "LFCSP": 6,
+    "LGA": 4, "LQFP": 8, "TQFP": 8, "QFP": 8, "WLCSP": 4, "BGA": 4,
+}
 _FAMILY_MAX_PINS: dict[str, int] = {
     "SO": 32, "SOP": 32, "SOIC": 32, "MSOP": 16, "VSSOP": 16, "QSOP": 28, "SSOP": 56,
     "TSSOP": 64, "HTSSOP": 64, "DIP": 64, "PDIP": 64, "CDIP": 64, "CERDIP": 64,
@@ -346,6 +353,13 @@ def _is_plausible_package(prefix: str, count: int) -> bool:
     if count < 2:
         return False
     upper = prefix.upper()
+    min_pins = 2
+    for key, mn in _FAMILY_MIN_PINS.items():
+        if upper == key or upper.endswith(key):
+            min_pins = mn
+            break
+    if count < min_pins:
+        return False
     for key, max_pins in _FAMILY_MAX_PINS.items():
         if upper == key or upper.endswith(key):
             return count <= max_pins

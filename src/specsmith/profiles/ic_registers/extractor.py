@@ -156,6 +156,11 @@ def _extract_register_summary_table(
         r_off = row[offset_col].strip()
         if not r_name or not r_off:
             continue
+        # Skip reserved address range placeholder rows (e.g. "Reserved | 1 to 28" in ADI/NXP maps)
+        if r_name.lower().startswith("reserved") and (
+            " to " in r_off.lower() or "-" in r_off or "\u2013" in r_off
+        ):
+            continue
         r_reset = (
             row[reset_col].strip()
             if (reset_col is not None and reset_col < len(row) and row[reset_col].strip())

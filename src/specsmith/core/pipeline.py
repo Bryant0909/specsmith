@@ -119,23 +119,60 @@ def _compute_backtrack_candidate_pages(
     preflight: PreflightReport,
     *,
     expand_radius: int = 2,
+    max_interior_gap: int = 4,
+    max_candidates: int = 16,
 ) -> list[int]:
-    """Identify unrouted interior gap pages and immediate +/-radius neighbor pages for S4 -> S1."""
+    """Identify local interior gaps (<=max_interior_gap) and +/-radius cluster neighbors for S4->S1.
+
+    Avoids filling multi-hundred-page chasms between distant chapters in 1,000+ page manuals.
+    """
     if not current_pages:
         return []
     non_blank = {p.page_number for p in preflight.pages if p.typology != PageTypology.BLANK}
-    curr_set = set(current_pages)
-    lo, hi = min(current_pages), max(current_pages)
+    ordered = sorted(set(current_pages))
+    curr_set = set(ordered)
 
-    candidates: set[int] = set()
-    for pg in range(lo, hi + 1):
-        if pg not in curr_set and pg in non_blank:
-            candidates.add(pg)
+    # 1. Fill only small interior gaps between consecutive routed pages (e.g., diagram interrupting a table)
+    interior_gaps: list[int] = []
+    for i in range(len(ordered) - 1):
+        gap = ordered[i + 1] - ordered[i] - 1
+        if 1 <= gap <= max_interior_gap:
+            for pg in range(ordered[i] + 1, ordered[i + 1]):
+                if pg in non_blank and pg not in curr_set:
+                    interior_gaps.append(pg)
+
+    # 2. Group into contiguous local clusters and expand +/- expand_radius around cluster boundaries
+    clusters: list[tuple[int, int]] = []
+    c_start = ordered[0]
+    c_end = ordered[0]
+    for pg in ordered[1:]:
+        if pg - c_end <= max_interior_gap + 1:
+            c_end = pg
+        else:
+            clusters.append((c_start, c_end))
+            c_start = pg
+            c_end = pg
+    clusters.append((c_start, c_end))
+
+    # Prefer expanding the largest cluster(s) first (most likely the main pinout table)
+    clusters.sort(key=lambda cl: (-(cl[1] - cl[0] + 1), cl[0]))
+
+    neighbors: list[int] = []
+    seen: set[int] = set(interior_gaps)
     for delta in range(1, expand_radius + 1):
-        for pg in (lo - delta, hi + delta):
-            if 1 <= pg <= preflight.page_count and pg not in curr_set and pg in non_blank:
-                candidates.add(pg)
-    return sorted(candidates)
+        for cl_lo, cl_hi in clusters:
+            for pg in (cl_lo - delta, cl_hi + delta):
+                if (
+                    1 <= pg <= preflight.page_count
+                    and pg not in curr_set
+                    and pg in non_blank
+                    and pg not in seen
+                ):
+                    seen.add(pg)
+                    neighbors.append(pg)
+
+    combined = [*interior_gaps, *neighbors][:max_candidates]
+    return sorted(combined)
 
 
 class SpecSmithPipeline:
@@ -371,26 +408,25 @@ class SpecSmithPipeline:
             TransitionRecord(step=2, from_stage=1, to_stage=2, reason="Full-document routing", affected_pages=all_pages)
         )
         pages_by_num = {p.page_number: p for p in preflight.pages}
-        table_parser = PdfPlumberParser(cache=self.cache, pdf_sha256=preflight.source_sha256)
-
         parsed_tables: list[TableParseResult] = []
         generic_pages: list[GenericPageExtract] = []
-        for pg in all_pages:
-            p_info = pages_by_num[pg]
-            tbl = table_parser.parse_page(pdf_path, p_info, password=password)
-            tbl = self._maybe_escalate_ocr(pdf_path, p_info, tbl, preflight, password=password)
-            parsed_tables.append(tbl)
-            generic_pages.append(
-                GenericPageExtract(
-                    page_number=pg,
-                    typology=p_info.typology,
-                    markdown=tbl.markdown,
-                    detected_headers=tbl.detected_headers,
-                    table_row_count=len(tbl.raw_rows),
-                    footnotes=tbl.footnotes,
-                    telemetry=tbl.telemetry,
+        with PdfPlumberParser(cache=self.cache, pdf_sha256=preflight.source_sha256) as table_parser:
+            for pg in all_pages:
+                p_info = pages_by_num[pg]
+                tbl = table_parser.parse_page(pdf_path, p_info, password=password)
+                tbl = self._maybe_escalate_ocr(pdf_path, p_info, tbl, preflight, password=password)
+                parsed_tables.append(tbl)
+                generic_pages.append(
+                    GenericPageExtract(
+                        page_number=pg,
+                        typology=p_info.typology,
+                        markdown=tbl.markdown,
+                        detected_headers=tbl.detected_headers,
+                        table_row_count=len(tbl.raw_rows),
+                        footnotes=tbl.footnotes,
+                        telemetry=tbl.telemetry,
+                    )
                 )
-            )
 
         g2 = Stage2Gate().evaluate(parsed_tables, expected_pages=all_pages)
         self._record_gate(active_run_id, gate_map, g2)
@@ -596,17 +632,17 @@ class SpecSmithPipeline:
             )
         )
         pages_by_num = {p.page_number: p for p in preflight.pages}
-        table_parser = PdfPlumberParser(cache=self.cache, pdf_sha256=preflight.source_sha256)
-        parsed_tables: list[TableParseResult] = [
-            self._maybe_escalate_ocr(
-                pdf_path,
-                pages_by_num[pg],
-                table_parser.parse_page(pdf_path, pages_by_num[pg], password=password),
-                preflight,
-                password=password,
-            )
-            for pg in selected_pages
-        ]
+        with PdfPlumberParser(cache=self.cache, pdf_sha256=preflight.source_sha256) as table_parser:
+            parsed_tables: list[TableParseResult] = [
+                self._maybe_escalate_ocr(
+                    pdf_path,
+                    pages_by_num[pg],
+                    table_parser.parse_page(pdf_path, pages_by_num[pg], password=password),
+                    preflight,
+                    password=password,
+                )
+                for pg in selected_pages
+            ]
         g2 = Stage2Gate().evaluate(parsed_tables, expected_pages=selected_pages)
         self._record_gate(active_run_id, gate_map, g2)
 

@@ -57,6 +57,8 @@ def parse_accounting_amount(raw: str) -> tuple[float, str | None] | None:
 def _detect_section(label: str, current: StatementSection) -> StatementSection:
     low = label.lower().strip().replace("\u2019", "'")
     if "liabilities and" in low and "equity" in low:
+        return StatementSection.LIABILITIES if not low.startswith("total ") else StatementSection.OTHER
+    if "redeemable noncontrolling" in low or "temporary equity" in low or "mezzanine" in low:
         return StatementSection.OTHER
     if "stockholders' equity" in low or "shareholders' equity" in low or low in ("equity", "total equity"):
         return StatementSection.EQUITY
@@ -134,21 +136,76 @@ def extract_financial_report_deterministic(
                 if not row:
                     continue
                 label = row[0].strip()
-                if not label:
-                    continue
+
+                # Reassemble split accounting negative cells like ['(3,763', ')'] common in SEC 10-K gutters
+                repaired_cells: list[str] = []
+                idx_c = 1
+                while idx_c < len(row):
+                    cell_txt = row[idx_c].strip()
+                    if (
+                        cell_txt.startswith("(")
+                        and not cell_txt.endswith(")")
+                        and idx_c + 1 < len(row)
+                        and row[idx_c + 1].strip() == ")"
+                    ):
+                        repaired_cells.append(f"{cell_txt})")
+                        idx_c += 2
+                    else:
+                        repaired_cells.append(cell_txt)
+                        idx_c += 1
 
                 raw_amt = (
-                    row[amount_col].strip()
-                    if (amount_col is not None and amount_col < len(row))
+                    repaired_cells[amount_col - 1]
+                    if (amount_col is not None and 0 <= amount_col - 1 < len(repaired_cells))
                     else ""
                 )
                 parsed_amt = parse_accounting_amount(raw_amt) if raw_amt else None
                 if parsed_amt is None:
                     # Try scanning remaining columns for first numeric cell
-                    for cell in row[1:]:
+                    for cell in repaired_cells:
                         parsed_amt = parse_accounting_amount(cell)
                         if parsed_amt is not None:
                             break
+
+                # Handle classic GAAP unlabeled double-ruled grand-total rows (e.g. ['', '', '$', '1,069,978'])
+                if not label:
+                    has_curr_marker = any(c in _CURRENCY_SYMBOLS for c in repaired_cells)
+                    if parsed_amt is not None and has_curr_marker:
+                        amount, row_curr = parsed_amt
+                        if current_section == StatementSection.ASSETS and totals.total_assets is None:
+                            totals.total_assets = amount
+                            has_bs_totals = True
+                            items.append(
+                                FinancialLineItem(
+                                    label="Total Assets (Inferred Grand Total)",
+                                    section=StatementSection.ASSETS,
+                                    amount=amount,
+                                    currency=row_curr or doc_currency,
+                                    scale=doc_scale,
+                                    period=period,
+                                    is_total=True,
+                                    source_pages=[pg],
+                                )
+                            )
+                        elif (
+                            current_section == StatementSection.EQUITY
+                            and totals.total_liabilities_and_equity is None
+                        ):
+                            totals.total_liabilities_and_equity = amount
+                            has_bs_totals = True
+                            items.append(
+                                FinancialLineItem(
+                                    label="Total Liabilities and Equity (Inferred Grand Total)",
+                                    section=StatementSection.OTHER,
+                                    amount=amount,
+                                    currency=row_curr or doc_currency,
+                                    scale=doc_scale,
+                                    period=period,
+                                    is_total=True,
+                                    source_pages=[pg],
+                                )
+                            )
+                    continue
 
                 new_section = _detect_section(label, current_section)
                 if parsed_amt is None:
@@ -177,6 +234,10 @@ def extract_financial_report_deterministic(
                     totals.period = totals.period or period
                     has_bs_totals = True
                     item_section = StatementSection.LIABILITIES
+                elif "redeemable noncontrolling" in low_label or "temporary equity" in low_label:
+                    totals.mezzanine_equity = (totals.mezzanine_equity or 0.0) + amount
+                    has_bs_totals = True
+                    item_section = StatementSection.OTHER
                 elif low_label in (
                     "total equity",
                     "total stockholders' equity",
@@ -188,8 +249,25 @@ def extract_financial_report_deterministic(
                     has_bs_totals = True
                     item_section = StatementSection.EQUITY
                 else:
-                    item_section = new_section
-                    current_section = new_section
+                    # Detect nested intermediate equity subtotals (e.g. "<Company> shareholders' equity")
+                    if (
+                        current_section == StatementSection.EQUITY
+                        and ("shareholders' equity" in low_label or "stockholders' equity" in low_label)
+                        and not low_label.startswith("total ")
+                    ):
+                        is_total = True
+                    # Keep current Balance Sheet section stable on numeric line items so labels like
+                    # "unearned lease revenues" do not hijack LIABILITIES -> REVENUE
+                    item_section = (
+                        current_section
+                        if current_section
+                        in (
+                            StatementSection.ASSETS,
+                            StatementSection.LIABILITIES,
+                            StatementSection.EQUITY,
+                        )
+                        else new_section
+                    )
 
                 items.append(
                     FinancialLineItem(

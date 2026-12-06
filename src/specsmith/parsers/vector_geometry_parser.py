@@ -25,9 +25,38 @@ from specsmith.profiles.datasheet_pinout.schemas import PackageFamily
 _NUMERIC_PIN_RE = re.compile(r"^\d{1,4}$")
 _ROW_AXIS_RE = re.compile(r"^[A-Z]{1,2}$")
 _TITLE_NOISE_RE = re.compile(
-    r"^(?:top|bottom|view|figure|fig\.?|pinout|pin\s*layout|ball|map|layout|lqfp|qfn|bga|wlcsp|soic|package|table|refer)\b",
+    r"(?:^(?:top|bottom|view|figure|fig\.?|pinout|pin\s*layout|ball|map|layout|lqfp|qfn|bga|wlcsp|soic|package|table|refer)\b|"
+    r"pin\s*layout|top\s*view|bottom\s*view|pin\s*configuration)",
     re.IGNORECASE,
 )
+
+
+_PROSE_STOPWORDS: frozenset[str] = frozenset(
+    {
+        "the", "and", "for", "with", "that", "this", "from", "into", "must",
+        "should", "be", "to", "is", "are", "of", "in", "on", "by", "or",
+        "when", "connect", "connected", "pin", "pins", "table", "figure",
+        "view", "note", "notes", "reference", "voltage", "supply", "register",
+        "capacitor", "function", "descriptions", "configuration", "output",
+        "input", "serial", "clock", "shift", "bit", "bus", "side",
+    }
+)
+
+
+def _looks_like_prose_label(pin_name: str) -> bool:
+    """Return True if a candidate diagram pin name looks like English sentence prose."""
+    tokens = [t.strip(".,;:()") for t in pin_name.split() if t.strip(".,;:()")]
+    if not tokens:
+        return True
+    if len(tokens) >= 4:
+        return True
+    for tok in tokens:
+        low = tok.lower()
+        if low in _PROSE_STOPWORDS:
+            return True
+        if len(tok) >= 3 and tok.islower() and tok.isalpha():
+            return True
+    return False
 
 
 def _cluster_1d(values: list[float], tolerance: float) -> list[float]:
@@ -164,7 +193,7 @@ def _parse_linear_perimeter(
 
     for w in words:
         text = str(w.get("text", "")).strip()
-        if not text or len(text) > 32 or _TITLE_NOISE_RE.match(text):
+        if not text or len(text) > 32 or _TITLE_NOISE_RE.search(text):
             continue
         cx = (float(w["x0"]) + float(w["x1"])) / 2.0
         cy = (float(w["top"]) + float(w["bottom"])) / 2.0
@@ -218,7 +247,9 @@ def _parse_linear_perimeter(
             name_tokens: list[str] = []
             for tok in sorted(group, key=lambda item: float(item["x0"])):
                 t = str(tok["text"]).strip()
-                if pin_num is None and (_NUMERIC_PIN_RE.fullmatch(t) or t.upper() == "EP"):
+                if pin_num is None and (
+                    (_NUMERIC_PIN_RE.fullmatch(t) and int(t) >= 1) or t.upper() == "EP"
+                ):
                     pin_num = t.upper()
                 else:
                     name_tokens.append(t)
@@ -273,6 +304,23 @@ def _parse_linear_perimeter(
             geometry_confidence=0.0,
             method="linear_perimeter",
             notes=["IC body rectangle found, but no perimeter pin labels matched."],
+        )
+
+    # Guard against mistaking a table/text box border for an IC package body:
+    # real IC pin labels are concise uppercase symbols, not English sentence prose.
+    prose_hits = sum(1 for e in entries if _looks_like_prose_label(e.pin_name))
+    if (prose_hits / len(entries)) > 0.25:
+        return DiagramParseResult(
+            page_number=page_info.page_number,
+            parser_id="vector_geometry",
+            package_family=package_family,
+            entries=[],
+            geometry_confidence=0.0,
+            method="linear_perimeter",
+            notes=[
+                f"Rejected non-diagram rectangle: {prose_hits}/{len(entries)} extracted labels "
+                "matched English prose rather than IC pin symbols."
+            ],
         )
 
     explicit_ratio = explicit_count / len(entries)
@@ -414,7 +462,7 @@ class VectorGeometryParser(BaseVisualDiagramParser):
     """Pure-Python Track B1 parser reading vector graphics + (x, y) text with 0 LLM / 0 OCR."""
 
     parser_id = "vector_geometry"
-    parser_version = "0.1.0"
+    parser_version = "0.3.2"
 
     def parse_diagram_page(
         self,

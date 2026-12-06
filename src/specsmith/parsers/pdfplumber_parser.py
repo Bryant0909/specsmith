@@ -118,6 +118,112 @@ def _looks_like_header_row(row: list[str]) -> bool:
     return hits >= 1
 
 
+def _extract_open_rule_tables(
+    page: Any,
+) -> list[tuple[tuple[float, float, float, float], list[list[str]]]]:
+    """Extract 3-rule booktabs/ADI/financial open tables (top, header-bottom, bottom rules; no verticals)."""
+    segs: list[tuple[float, float, float]] = []
+    for edge in getattr(page, "edges", []):
+        top = float(edge.get("top", 0.0))
+        bot = float(edge.get("bottom", 0.0))
+        x0 = float(edge.get("x0", 0.0))
+        x1 = float(edge.get("x1", 0.0))
+        if abs(top - bot) <= 1.5 and (x1 - x0) >= 20.0:
+            segs.append((round(top, 1), x0, x1))
+    if len(segs) < 3:
+        return []
+
+    segs.sort()
+    merged: list[list[float]] = []
+    for y, x0, x1 in segs:
+        if not merged or abs(y - merged[-1][0]) > 2.5:
+            merged.append([y, x0, x1])
+        else:
+            merged[-1][1] = min(merged[-1][1], x0)
+            merged[-1][2] = max(merged[-1][2], x1)
+
+    rules = [r for r in merged if (r[2] - r[1]) >= 200.0]
+    if len(rules) < 3:
+        return []
+
+    page_w = float(getattr(page, "width", 595.0))
+    results: list[tuple[tuple[float, float, float, float], list[list[str]]]] = []
+    for i in range(len(rules) - 2):
+        y0, x0, x1 = rules[i]
+        y1 = rules[i + 1][0]
+        y2 = rules[i + 2][0]
+        if y0 < 55.0 or not (8.0 <= (y1 - y0) <= 42.0) or (y2 - y1) < 25.0:
+            continue
+
+        crop_x0 = max(0.0, x0 - 6.0)
+        crop_x1 = min(page_w, x1 + 6.0)
+        hdr_words = page.crop((crop_x0, y0, crop_x1, y1)).extract_words(
+            x_tolerance=3, y_tolerance=3
+        )
+        if not hdr_words:
+            continue
+        hdr_words.sort(key=lambda w: float(w["x0"]))
+        cols: list[dict[str, Any]] = []
+        for w in hdr_words:
+            wx0, wx1, wtxt = float(w["x0"]), float(w["x1"]), str(w["text"])
+            if not cols or (wx0 - float(cols[-1]["x1"])) > 8.0:
+                cols.append({"x0": wx0, "x1": wx1, "text": wtxt})
+            else:
+                cols[-1]["x1"] = max(float(cols[-1]["x1"]), wx1)
+                cols[-1]["text"] = f"{cols[-1]['text']} {wtxt}"
+        if len(cols) < 2:
+            continue
+
+        header_cells = [_clean_cell_text(str(c["text"])) for c in cols]
+        if not _looks_like_header_row(header_cells):
+            continue
+
+        bounds: list[float] = [max(0.0, crop_x0 - 2.0)]
+        for ci in range(1, len(cols)):
+            bounds.append(float(cols[ci]["x0"]) - 4.0)
+        bounds.append(min(page_w, crop_x1 + 2.0))
+
+        body_words = page.crop((crop_x0, y1, crop_x1, y2)).extract_words(
+            x_tolerance=2, y_tolerance=2
+        )
+        if not body_words:
+            continue
+        body_words.sort(key=lambda w: (round(float(w["top"]) / 3.0), float(w["x0"])))
+        lines: list[list[dict[str, Any]]] = []
+        for w in body_words:
+            if not lines or abs(float(w["top"]) - float(lines[-1][0]["top"])) > 4.0:
+                lines.append([w])
+            else:
+                lines[-1].append(w)
+
+        tbl: list[list[str]] = [header_cells]
+        for ln in lines:
+            row = [""] * len(cols)
+            for w in sorted(ln, key=lambda item: float(item["x0"])):
+                cx = (float(w["x0"]) + float(w["x1"])) / 2.0
+                placed = False
+                for ci in range(len(cols)):
+                    if bounds[ci] <= cx <= bounds[ci + 1]:
+                        row[ci] = (f"{row[ci]} {w['text']}").strip()
+                        placed = True
+                        break
+                if not placed:
+                    ci = min(range(len(cols)), key=lambda k: abs(cx - float(cols[k]["x0"])))
+                    row[ci] = (f"{row[ci]} {w['text']}").strip()
+            row = [_clean_cell_text(cell) for cell in row]
+            # Merge wrapped continuation description lines onto previous row
+            if len(tbl) > 1 and not row[0] and not row[1] and any(row[2:]):
+                for ci in range(2, len(cols)):
+                    if row[ci]:
+                        tbl[-1][ci] = f"{tbl[-1][ci]} {row[ci]}".strip()
+            elif any(row):
+                tbl.append(row)
+
+        if len(tbl) >= 3:
+            results.append(((crop_x0, y0, crop_x1, y2), tbl))
+    return results
+
+
 def _rows_to_markdown(rows: list[list[str]]) -> str:
     if not rows:
         return ""
@@ -138,11 +244,39 @@ class PdfPlumberParser(BaseTableParser):
     """MIT-licensed pdfplumber parser with OOM-safe flush_cache, telemetry, and header propagation."""
 
     parser_id = "pdfplumber"
-    parser_version = pdfplumber.__version__
+    parser_version = f"{pdfplumber.__version__}-v0.3.1"
 
     def __init__(self, *, cache: SpecSmithCache | None = None, pdf_sha256: str | None = None) -> None:
         self._cache = cache
         self._pdf_sha256 = pdf_sha256
+        self._reuse_doc: bool = False
+        self._open_doc: Any = None
+        self._open_doc_key: tuple[str, str] | None = None
+
+    def __enter__(self) -> PdfPlumberParser:
+        self._reuse_doc = True
+        return self
+
+    def __exit__(self, *_exc: object) -> None:
+        self.close()
+        self._reuse_doc = False
+
+    def close(self) -> None:
+        if self._open_doc is not None:
+            self._open_doc.close()
+            self._open_doc = None
+            self._open_doc_key = None
+
+    def _acquire_doc(self, pdf_path: Path, plumber_pw: str) -> tuple[Any, bool]:
+        key = (str(pdf_path), plumber_pw)
+        if self._reuse_doc:
+            if self._open_doc is not None and self._open_doc_key == key:
+                return (self._open_doc, False)
+            self.close()
+            self._open_doc = pdfplumber.open(str(pdf_path), password=plumber_pw)
+            self._open_doc_key = key
+            return (self._open_doc, False)
+        return (pdfplumber.open(str(pdf_path), password=plumber_pw), True)
 
     def parse_page(
         self,
@@ -172,7 +306,8 @@ class PdfPlumberParser(BaseTableParser):
                 return cached
 
         plumber_pw = password if password is not None else ""
-        with pdfplumber.open(str(pdf_path), password=plumber_pw) as doc:
+        doc, should_close = self._acquire_doc(pdf_path, plumber_pw)
+        try:
             page = doc.pages[page_info.page_number - 1]
             try:
                 all_chars = page.chars
@@ -206,8 +341,23 @@ class PdfPlumberParser(BaseTableParser):
                     or float(obj.get("size", 10.0)) >= _MIN_VISIBLE_FONT_SIZE
                 )
                 table_strategy_penalty = 0.0
+                open_rule_tables: list[tuple[tuple[float, float, float, float], list[list[str]]]] = []
                 tables = filtered_page.find_tables()
-                if not tables or sum(len(t.rows) for t in tables) < 2:
+                # Detect degenerate single-column or 2-row outer-box tables (classic ADI/booktabs open tables)
+                degenerate_lines = (
+                    not tables
+                    or sum(len(t.rows) for t in tables) < 2
+                    or all(
+                        (len(t.rows) <= 2 or (t.rows and len(t.rows[0].cells) <= 1))
+                        for t in tables
+                    )
+                )
+                if degenerate_lines:
+                    open_rule_tables = _extract_open_rule_tables(filtered_page)
+                    if open_rule_tables:
+                        tables = []
+                        table_strategy_penalty = 0.04
+                if not tables and not open_rule_tables:
                     tables_h = filtered_page.find_tables(
                         {"vertical_strategy": "text", "horizontal_strategy": "lines"}
                     )
@@ -245,8 +395,19 @@ class PdfPlumberParser(BaseTableParser):
                 per_table_rows: list[list[list[str]]] = []
                 col_counts: list[int] = []
                 lowest_table_bottom = 0.0
+                table_bboxes: list[tuple[float, float, float, float]] = []
+
+                if open_rule_tables:
+                    for bbox, o_rows in open_rule_tables:
+                        table_bboxes.append(bbox)
+                        lowest_table_bottom = max(lowest_table_bottom, bbox[3])
+                        per_table_rows.append(o_rows)
+                        for r in o_rows:
+                            all_rows.append(r)
+                            col_counts.append(len(r))
 
                 for table in tables:
+                    table_bboxes.append(tuple(float(v) for v in table.bbox))  # type: ignore[arg-type]
                     lowest_table_bottom = max(lowest_table_bottom, float(table.bbox[3]))
                     this_table: list[list[str]] = []
                     for row_cells in table.rows:
@@ -275,7 +436,6 @@ class PdfPlumberParser(BaseTableParser):
 
                 # Extract non-table prose (preserving line breaks) & bottom-region footnotes
                 page_text = filtered_page.extract_text() or ""
-                table_bboxes = [t.bbox for t in tables]
                 if table_bboxes:
                     def _outside_tables(obj: dict[str, Any]) -> bool:
                         if obj.get("object_type") != "char":
@@ -301,6 +461,9 @@ class PdfPlumberParser(BaseTableParser):
                             footnotes.append(line.strip())
             finally:
                 page.flush_cache()
+        finally:
+            if should_close:
+                doc.close()
 
         # Cross-page header propagation (allows interrupting diagram pages up to gap=2)
         detected_headers: list[str] = []

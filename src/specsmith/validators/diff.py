@@ -61,8 +61,9 @@ class DiffEntry(BaseModel):
 
 
 def normalize_identifier(value: str) -> str:
-    """Case-fold and strip surrounding/internal whitespace using NFKC."""
+    """Case-fold, unify Unicode minus/dash variants, and collapse whitespace using NFKC."""
     normalized = unicodedata.normalize("NFKC", value).strip().upper()
+    normalized = re.sub(r"[\u2212\u2013\u2014]", "-", normalized)
     return re.sub(r"\s+", " ", normalized)
 
 

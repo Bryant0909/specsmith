@@ -2,14 +2,25 @@
 
 from __future__ import annotations
 
+import re
+
 from specsmith.core.schemas import ValidationIssue, ValidationReport, ValidationSeverity
 from specsmith.profiles.ic_registers.schemas import RegisterMapResult
 
+_PAREN_ANNOTATION_RE = re.compile(r"\s*\([^)]*\)\s*$")
+
 
 def _parse_offset(raw: str) -> int | None:
-    cleaned = raw.strip().replace("_", "")
+    """Parse hex (`0x00`, `00h`, `0x73(Page 0/1)`) or decimal register offset cleanly."""
+    cleaned = _PAREN_ANNOTATION_RE.sub("", raw.strip()).replace("_", "").strip()
+    if not cleaned:
+        return None
     try:
-        return int(cleaned, 16) if cleaned.lower().startswith("0x") else int(cleaned, 10)
+        if cleaned.lower().startswith("0x"):
+            return int(cleaned, 16)
+        if cleaned.lower().endswith("h") and len(cleaned) >= 2:
+            return int(cleaned[:-1], 16)
+        return int(cleaned, 10)
     except ValueError:
         return None
 

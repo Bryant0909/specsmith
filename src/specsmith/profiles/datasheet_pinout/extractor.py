@@ -193,15 +193,52 @@ def infer_pin_type(raw_type: str, pin_name: str) -> PinType:
     """Map vendor-specific pin type codes (ST 'S'/'I/O', TI/Espressif 'IO'/'Power') to PinType."""
     t = raw_type.strip().upper()
     name = pin_name.strip().upper()
+    compact = re.sub(r"\s+", "", name).replace("\u2212", "-")
 
     # Check explicit pin name cues for Power / Ground / Reset / NC / EP
     if name in ("EP", "EPAD", "PAD", "THERMAL PAD", "EXPOSED PAD") or "THERMAL" in name:
         return PinType.EP
-    if name in ("NC", "N.C.", "DNC", "NO CONNECT"):
+    if compact in ("NC", "N.C.", "N/C", "DNC", "NOCONNECT"):
         return PinType.NC
-    if any(name.startswith(p) for p in ("VDD", "VCC", "VBAT", "VREF+", "AVDD", "DVDD", "VBUS", "VIN")):
+    if any(
+        compact.startswith(p)
+        for p in (
+            "VDD",
+            "VCC",
+            "VBAT",
+            "VREF+",
+            "AVDD",
+            "DVDD",
+            "VBUS",
+            "VIN",
+            "VREG",
+            "+VS",
+            "VS+",
+            "VPOS",
+            "PVDD",
+            "IOVDD",
+            "VDDIO",
+        )
+    ) or compact in ("VS", "VP", "IN", "V+"):
         return PinType.POWER
-    if any(name.startswith(g) for g in ("VSS", "GND", "AGND", "DGND", "VREF-", "AVSS", "PGND")):
+    if any(
+        compact.startswith(g)
+        for g in (
+            "VSS",
+            "GND",
+            "AGND",
+            "DGND",
+            "VREF-",
+            "AVSS",
+            "PGND",
+            "CPGND",
+            "EPGND",
+            "-VS",
+            "VS-",
+            "VNEG",
+            "VEE",
+        )
+    ) or compact in ("COM", "V-"):
         return PinType.GROUND
     if name in ("NRST", "RESET", "RST", "CHIP_EN", "EN", "NRESET", "RESETN") or "NRST" in name:
         return PinType.RESET

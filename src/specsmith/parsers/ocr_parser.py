@@ -42,6 +42,36 @@ def _quad_to_norm_bbox(quad: Any, img_w: int, img_h: int) -> NormBBox | None:
     return NormBBox(x0=x0, y0=y0, x1=x1, y1=y1)
 
 
+def _boxes_to_reading_lines(boxes: list[OCRTextBox], *, y_tol: float = 0.008) -> list[str]:
+    """Reconstruct horizontal reading lines from OCR boxes sharing the same visual baseline.
+
+    Prevents hanging-indent numbers (e.g. '1.' at x=0.11 and 'Confidential Information.' at x=0.17)
+    or side-by-side table cells from being torn onto separate lines.
+    """
+    if not boxes:
+        return []
+    ordered = sorted(
+        boxes,
+        key=lambda b: ((b.norm_bbox.y0 + b.norm_bbox.y1) / 2.0, b.norm_bbox.x0),
+    )
+    grouped: list[list[OCRTextBox]] = []
+    line_ys: list[float] = []
+    for box in ordered:
+        y_mid = (box.norm_bbox.y0 + box.norm_bbox.y1) / 2.0
+        if not grouped or abs(y_mid - line_ys[-1]) > y_tol:
+            grouped.append([box])
+            line_ys.append(y_mid)
+        else:
+            grouped[-1].append(box)
+            line_ys[-1] = sum((b.norm_bbox.y0 + b.norm_bbox.y1) / 2.0 for b in grouped[-1]) / len(
+                grouped[-1]
+            )
+    return [
+        " ".join(b.text for b in sorted(grp, key=lambda item: item.norm_bbox.x0))
+        for grp in grouped
+    ]
+
+
 class RapidOCRParser(BaseOCRParser):
     """Offline Apache-2.0 OCR wrapper for scanned/garbled/vector-outlined PDF pages."""
 
@@ -115,7 +145,8 @@ class RapidOCRParser(BaseOCRParser):
                     nb = _quad_to_norm_bbox(raw_boxes[idx], img_w, img_h)
                     if nb is not None:
                         boxes_out.append(OCRTextBox(text=text_str, confidence=conf, norm_bbox=nb))
-            return ("\n".join(lines), boxes_out)
+            merged_lines = _boxes_to_reading_lines(boxes_out) if boxes_out else lines
+            return ("\n".join(merged_lines), boxes_out)
 
         # Legacy RapidOCR v1 returns `(list_of_[quad, text, score], elapsed)`
         if isinstance(result, tuple) and result and isinstance(result[0], list):
@@ -129,7 +160,8 @@ class RapidOCRParser(BaseOCRParser):
                     nb = _quad_to_norm_bbox(row[0], img_w, img_h)
                     if nb is not None:
                         boxes_out.append(OCRTextBox(text=text_str, confidence=conf, norm_bbox=nb))
-            return ("\n".join(lines), boxes_out)
+            merged_lines = _boxes_to_reading_lines(boxes_out) if boxes_out else lines
+            return ("\n".join(merged_lines), boxes_out)
 
         return ("", [])
 

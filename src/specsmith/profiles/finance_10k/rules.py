@@ -27,8 +27,9 @@ def validate_financial_report(
 
     currencies: set[str] = set()
     missing_prov: list[str] = []
-    section_components: dict[StatementSection, list[float]] = defaultdict(list)
-    section_totals: dict[StatementSection, list[tuple[str, float, list[int]]]] = defaultdict(list)
+    # Scope subtotal checks per (page_number, section) so multi-page 10-K notes don't bleed into BS totals
+    section_components: dict[tuple[int, StatementSection], list[float]] = defaultdict(list)
+    section_totals: dict[tuple[int, StatementSection], list[tuple[str, float, list[int]]]] = defaultdict(list)
 
     for item in result.line_items:
         currencies.add(item.currency)
@@ -39,10 +40,11 @@ def validate_financial_report(
             StatementSection.LIABILITIES,
             StatementSection.EQUITY,
         ):
+            pg_key = item.source_pages[0] if item.source_pages else 0
             if item.is_total:
-                section_totals[item.section].append((item.label, item.amount, item.source_pages))
+                section_totals[(pg_key, item.section)].append((item.label, item.amount, item.source_pages))
             else:
-                section_components[item.section].append(item.amount)
+                section_components[(pg_key, item.section)].append(item.amount)
 
     if missing_prov:
         issues.append(
@@ -63,15 +65,16 @@ def validate_financial_report(
             )
         )
 
-    # 1) Fundamental Accounting Identity: Assets == Liabilities + Equity
+    # 1) Fundamental Accounting Identity: Assets == Liabilities + Mezzanine Equity + Equity
     bs = result.balance_sheet
     if bs is not None:
+        mezz = bs.mezzanine_equity or 0.0
         if (
             bs.total_assets is not None
             and bs.total_liabilities is not None
             and bs.total_equity is not None
         ):
-            rhs = bs.total_liabilities + bs.total_equity
+            rhs = bs.total_liabilities + mezz + bs.total_equity
             diff = abs(bs.total_assets - rhs)
             if diff > tolerance:
                 issues.append(
@@ -82,6 +85,7 @@ def validate_financial_report(
                             f"Fundamental accounting identity violated: "
                             f"Total Assets ({bs.total_assets:,.2f}) != "
                             f"Total Liabilities ({bs.total_liabilities:,.2f}) + "
+                            f"Mezzanine ({mezz:,.2f}) + "
                             f"Total Equity ({bs.total_equity:,.2f}) = {rhs:,.2f} "
                             f"(delta={diff:,.2f} > tolerance={tolerance})."
                         ),
@@ -113,23 +117,22 @@ def validate_financial_report(
             and bs.total_equity is not None
             and bs.total_liabilities_and_equity is not None
         ):
-            sum_le = bs.total_liabilities + bs.total_equity
+            sum_le = bs.total_liabilities + mezz + bs.total_equity
             if abs(sum_le - bs.total_liabilities_and_equity) > tolerance:
                 issues.append(
                     ValidationIssue(
                         severity=ValidationSeverity.ERROR,
                         code="LIABILITIES_EQUITY_SUM_MISMATCH",
                         message=(
-                            f"Total Liabilities + Equity ({sum_le:,.2f}) != "
+                            f"Total Liabilities + Mezzanine + Equity ({sum_le:,.2f}) != "
                             f"reported Total Liabilities and Equity ({bs.total_liabilities_and_equity:,.2f})."
                         ),
                     )
                 )
 
-    # 2) Section subtotal conservation (when a section has component lines + single total row)
-    for sec in (StatementSection.ASSETS, StatementSection.LIABILITIES, StatementSection.EQUITY):
-        comps = section_components.get(sec, [])
-        tots = section_totals.get(sec, [])
+    # 2) Per-page section subtotal conservation (when a page section has component lines + single total row)
+    for (pg_key, sec), tots in sorted(section_totals.items(), key=lambda kv: (kv[0][0], kv[0][1].value)):
+        comps = section_components.get((pg_key, sec), [])
         if comps and len(tots) == 1:
             tot_label, tot_val, tot_pages = tots[0]
             comp_sum = sum(comps)
@@ -140,7 +143,7 @@ def validate_financial_report(
                         severity=ValidationSeverity.ERROR,
                         code="SECTION_SUBTOTAL_MISMATCH",
                         message=(
-                            f"Section {sec.value} component sum ({comp_sum:,.2f}) != "
+                            f"Page {pg_key} section {sec.value} component sum ({comp_sum:,.2f}) != "
                             f"'{tot_label}' ({tot_val:,.2f}) (delta={diff:,.2f})."
                         ),
                         pages=list(tot_pages),

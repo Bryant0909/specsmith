@@ -35,10 +35,11 @@ class FinancialLineItem(BaseModel):
 
 
 class BalanceSheetTotals(BaseModel):
-    """Key totals checked against the Fundamental Accounting Identity (Assets = Liabilities + Equity)."""
+    """Key totals checked against the Fundamental Accounting Identity (Assets = Liabilities + Mezzanine + Equity)."""
 
     total_assets: float | None = None
     total_liabilities: float | None = None
+    mezzanine_equity: float | None = None
     total_equity: float | None = None
     total_liabilities_and_equity: float | None = None
     currency: str = "USD"
