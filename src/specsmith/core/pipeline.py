@@ -47,6 +47,7 @@ from specsmith.parsers.base import TableParseResult
 from specsmith.parsers.pdfplumber_parser import PdfPlumberParser
 from specsmith.parsers.vector_geometry_parser import VectorGeometryParser
 from specsmith.parsers.visual_renderer import VisualRenderer
+from specsmith.profiles.base import BaseDomainProfile
 from specsmith.profiles.datasheet_pinout.extractor import (
     extract_af_matrix_deterministic,
     extract_pinout_deterministic,
@@ -57,8 +58,16 @@ from specsmith.profiles.datasheet_pinout.extractor import (
 )
 from specsmith.profiles.datasheet_pinout.rules import parse_package_spec, validate_pinout
 from specsmith.profiles.datasheet_pinout.schemas import DatasheetPinoutResult
+from specsmith.profiles.generic.extractor import (
+    extract_generic_deterministic,
+    extract_generic_semantic_llm,
+)
 from specsmith.profiles.generic.profile import GenericDocumentProfile
-from specsmith.profiles.generic.schemas import GenericDocumentResult, GenericPageExtract
+from specsmith.profiles.generic.schemas import (
+    GenericDocumentResult,
+    GenericPageExtract,
+    GenericSemanticSummary,
+)
 from specsmith.providers.base import BaseLLMProvider, BudgetExceededError, LLMGenerationMeta
 
 PipelineStatus = Literal[
@@ -91,6 +100,7 @@ class PipelineRunResult(BaseModel):
     routing: RoutingReport | None = None
     extraction_result: DatasheetPinoutResult | None = None
     generic_result: GenericDocumentResult | None = None
+    profile_result: Any | None = None
     validation: ValidationReport | None = None
     gate_reports: list[StageGateReport] = Field(default_factory=list)
     audit_manifest: AuditManifest | None = None
@@ -280,6 +290,61 @@ class SpecSmithPipeline:
         self._record_gate(active_run_id, gate_map, g2)
 
         transitions.append(TransitionRecord(step=3, from_stage=2, to_stage=3, reason="Stage 2 complete"))
+        headings, det_kvs = extract_generic_deterministic(generic_pages)
+        semantic_summary: GenericSemanticSummary | None = None
+        llm_metas: list[LLMGenerationMeta] = []
+        merged_kvs = list(det_kvs)
+
+        if self.provider is not None:
+            s2_keys = {
+                pg: compute_merkle_key(
+                    "s2_generic",
+                    {
+                        "sha256": preflight.source_sha256,
+                        "page": pg,
+                        "parser": "pdfplumber",
+                    },
+                )
+                for pg in all_pages
+            }
+            try:
+                semantic_summary, llm_kvs, llm_metas = extract_generic_semantic_llm(
+                    generic_pages,
+                    self.provider,
+                    profile_version=GenericDocumentProfile.version,
+                    cache=self.cache,
+                    s2_page_keys=s2_keys,
+                )
+                seen_keys = {kv.key.lower() for kv in merged_kvs}
+                for kv in llm_kvs:
+                    if kv.key.lower() not in seen_keys:
+                        merged_kvs.append(kv)
+                        seen_keys.add(kv.key.lower())
+            except BudgetExceededError as exc:
+                manifest = self._build_manifest(
+                    run_id=active_run_id,
+                    profile_id="generic",
+                    profile_version=GenericDocumentProfile.version,
+                    pdf_path=pdf_path,
+                    preflight=preflight,
+                    gate_map=gate_map,
+                    transitions=transitions,
+                    llm_metas=llm_metas,
+                )
+                return PipelineRunResult(
+                    run_id=active_run_id,
+                    profile_id="generic",
+                    status="BUDGET_OR_LIMIT_EXCEEDED",
+                    exit_code=3,
+                    preflight=preflight,
+                    routing=routing,
+                    gate_reports=[gate_map[k] for k in sorted(gate_map)],
+                    audit_manifest=manifest,
+                    transitions=transitions,
+                    llm_metas=llm_metas,
+                    error_message=str(exc),
+                )
+
         g3 = Stage3Gate().evaluate(
             item_count=len(generic_pages),
             item_source_pages=[[p.page_number] for p in generic_pages],
@@ -294,6 +359,9 @@ class SpecSmithPipeline:
             source_sha256=preflight.source_sha256,
             page_count=preflight.page_count,
             pages=generic_pages,
+            headings=headings,
+            key_values=merged_kvs,
+            semantic_summary=semantic_summary,
         )
         validation = profile.validate_extraction(raw_doc)
         final_doc = raw_doc.model_copy(update={"validation": validation})
@@ -309,7 +377,7 @@ class SpecSmithPipeline:
             preflight=preflight,
             gate_map=gate_map,
             transitions=transitions,
-            llm_metas=[],
+            llm_metas=llm_metas,
         )
         return PipelineRunResult(
             run_id=active_run_id,
@@ -319,10 +387,186 @@ class SpecSmithPipeline:
             preflight=preflight,
             routing=routing,
             generic_result=final_doc,
+            profile_result=final_doc,
             validation=validation,
             gate_reports=[gate_map[k] for k in sorted(gate_map)],
             audit_manifest=manifest,
             transitions=transitions,
+            llm_metas=llm_metas,
+        )
+
+    def run_profile(
+        self,
+        pdf_path: Path,
+        profile: BaseDomainProfile,
+        *,
+        params: BaseModel | None = None,
+        max_pages_to_parse: int | None = None,
+        password: str | None = None,
+        run_id: str | None = None,
+    ) -> PipelineRunResult:
+        """Execute Stage 0 -> 4 gated pipeline for any pluggable BaseDomainProfile (zero core leaks)."""
+        active_run_id = run_id or uuid.uuid4().hex[:12]
+        self.settings.apply_air_gap_env()
+        gate_map: dict[int, StageGateReport] = {}
+        transitions: list[TransitionRecord] = []
+
+        try:
+            preflight = run_preflight(
+                pdf_path,
+                settings=self.settings,
+                cache=self.cache,
+                password=password,
+            )
+        except PreflightError as exc:
+            return PipelineRunResult(
+                run_id=active_run_id,
+                profile_id=profile.profile_id,
+                status="ABORTED",
+                exit_code=1,
+                error_message=str(exc),
+            )
+
+        g0 = Stage0Gate().evaluate(preflight)
+        self._record_gate(active_run_id, gate_map, g0)
+        if g0.status == GateStatus.FAIL:
+            return PipelineRunResult(
+                run_id=active_run_id,
+                profile_id=profile.profile_id,
+                status="ABORTED",
+                exit_code=1,
+                preflight=preflight,
+                gate_reports=[gate_map[k] for k in sorted(gate_map)],
+                error_message="Stage 0 gate failed.",
+            )
+
+        transitions.append(TransitionRecord(step=1, from_stage=0, to_stage=1, reason="Stage 0 passed"))
+        s0_cache_k = stage0_key(preflight.source_sha256, "0.2.1", "pypdf", "none")
+        rules = profile.bucket_rules()
+        routing = run_router(
+            pdf_path,
+            preflight,
+            profile_id=profile.profile_id,
+            routing_mode=profile.routing_mode,
+            bucket_rules=rules,
+            cache=self.cache,
+            s0_cache_key=s0_cache_k,
+            password=password,
+        )
+        required_buckets = (
+            ["all_pages"]
+            if profile.routing_mode == RoutingMode.FULL_DOCUMENT
+            else [r.bucket_name for r in (rules or [])[:1]]
+        )
+        g1 = Stage1Gate().evaluate(routing, preflight, required_buckets=required_buckets)
+        self._record_gate(active_run_id, gate_map, g1)
+
+        selected_pages: list[int] = sorted(
+            {pg for pages in routing.buckets.values() for pg in pages}
+        )
+        if not selected_pages:
+            selected_pages = [
+                p.page_number for p in preflight.pages if p.typology != PageTypology.BLANK
+            ]
+        if max_pages_to_parse is not None:
+            selected_pages = selected_pages[:max_pages_to_parse]
+
+        transitions.append(
+            TransitionRecord(
+                step=2,
+                from_stage=1,
+                to_stage=2,
+                reason=f"Routed {len(selected_pages)} page(s) for {profile.profile_id}",
+                affected_pages=selected_pages,
+            )
+        )
+        pages_by_num = {p.page_number: p for p in preflight.pages}
+        table_parser = PdfPlumberParser(cache=self.cache, pdf_sha256=preflight.source_sha256)
+        parsed_tables: list[TableParseResult] = [
+            table_parser.parse_page(pdf_path, pages_by_num[pg], password=password)
+            for pg in selected_pages
+        ]
+        g2 = Stage2Gate().evaluate(parsed_tables, expected_pages=selected_pages)
+        self._record_gate(active_run_id, gate_map, g2)
+
+        transitions.append(TransitionRecord(step=3, from_stage=2, to_stage=3, reason="Stage 2 complete"))
+        llm_metas: list[LLMGenerationMeta] = []
+        try:
+            raw_result, llm_metas = profile.extract_from_tables(
+                pdf_path=pdf_path,
+                preflight=preflight,
+                routing=routing,
+                parsed_tables=parsed_tables,
+                params=params,
+                provider=self.provider,
+                cache=self.cache,
+            )
+        except BudgetExceededError as exc:
+            manifest = self._build_manifest(
+                run_id=active_run_id,
+                profile_id=profile.profile_id,
+                profile_version=profile.version,
+                pdf_path=pdf_path,
+                preflight=preflight,
+                gate_map=gate_map,
+                transitions=transitions,
+                llm_metas=llm_metas,
+            )
+            return PipelineRunResult(
+                run_id=active_run_id,
+                profile_id=profile.profile_id,
+                status="BUDGET_OR_LIMIT_EXCEEDED",
+                exit_code=3,
+                preflight=preflight,
+                routing=routing,
+                gate_reports=[gate_map[k] for k in sorted(gate_map)],
+                audit_manifest=manifest,
+                transitions=transitions,
+                llm_metas=llm_metas,
+                error_message=str(exc),
+            )
+
+        prov_pages = profile.item_provenance_pages(raw_result)
+        g3 = Stage3Gate().evaluate(
+            item_count=len(prov_pages),
+            item_source_pages=prov_pages,
+            allowed_pages=set(selected_pages),
+        )
+        self._record_gate(active_run_id, gate_map, g3)
+
+        transitions.append(TransitionRecord(step=4, from_stage=3, to_stage=4, reason="Stage 3 complete"))
+        validation = profile.validate_extraction(raw_result, params=params)
+        final_result = (
+            raw_result.model_copy(update={"validation": validation})
+            if hasattr(raw_result, "validation")
+            else raw_result
+        )
+        g4 = Stage4Gate().evaluate(validation, policy_mode=self.settings.policy_mode)
+        self._record_gate(active_run_id, gate_map, g4)
+
+        manifest = self._build_manifest(
+            run_id=active_run_id,
+            profile_id=profile.profile_id,
+            profile_version=profile.version,
+            pdf_path=pdf_path,
+            preflight=preflight,
+            gate_map=gate_map,
+            transitions=transitions,
+            llm_metas=llm_metas,
+        )
+        return PipelineRunResult(
+            run_id=active_run_id,
+            profile_id=profile.profile_id,
+            status="PASSED" if validation.passed else "FAILED_VALIDATION",
+            exit_code=0 if validation.passed else 2,
+            preflight=preflight,
+            routing=routing,
+            profile_result=final_result,
+            validation=validation,
+            gate_reports=[gate_map[k] for k in sorted(gate_map)],
+            audit_manifest=manifest,
+            transitions=transitions,
+            llm_metas=llm_metas,
         )
 
     def run_datasheet_pinout(

@@ -329,3 +329,120 @@ def build_encrypted_pdf(
     with out_path.open("wb") as handle:
         writer.write(handle)
     return out_path
+
+
+def build_register_map_pdf(out_path: Path, *, inject_bit_overlap: bool = False) -> Path:
+    """Build a synthetic IC hardware register map PDF for `ic.registers` verification."""
+    writer = PdfWriter()
+    p1: list[str] = [
+        _draw_text(40, 800, "SPI Peripheral Register Map", size=14),
+        _draw_text(40, 775, "Register Summary and Address Offset Table", size=11),
+    ]
+    p1.extend(
+        _draw_table(
+            40,
+            745,
+            [110, 85, 95, 210],
+            22,
+            [
+                ["Register", "Offset", "Reset Value", "Description"],
+                ["CTRL_REG", "0x00", "0x00000001", "Primary control register"],
+                ["STATUS_REG", "0x04", "0x00000000", "Interrupt and FIFO status"],
+            ],
+        )
+    )
+    p1.append(_draw_text(40, 640, "Register: CTRL_REG (Offset: 0x00, Reset: 0x00000001)", size=11))
+    second_field_bits = "4:2" if inject_bit_overlap else "7:4"
+    p1.extend(
+        _draw_table(
+            40,
+            615,
+            [70, 100, 65, 65, 200],
+            22,
+            [
+                ["Bits", "Field Name", "Access", "Reset", "Description"],
+                ["31:8", "RESERVED", "RO", "0x0", "Reserved bits"],
+                [second_field_bits, "PRESCALER", "RW", "0x0", "Clock prescaler"],
+                ["3:1", "MODE", "RW", "0x0", "SPI transfer mode"],
+                ["0", "ENABLE", "RW", "0x1", "Peripheral enable bit"],
+            ],
+        )
+    )
+    _add_page(writer, p1)
+    with out_path.open("wb") as handle:
+        writer.write(handle)
+    return out_path
+
+
+def build_financial_balance_sheet_pdf(out_path: Path, *, unbalanced: bool = False) -> Path:
+    """Build a synthetic Form 10-K Consolidated Balance Sheet PDF for `finance.10k` testing."""
+    writer = PdfWriter()
+    total_assets_str = "$1,250.00" if unbalanced else "$1,000.00"
+    p1: list[str] = [
+        _draw_text(40, 800, "ACME SEMICONDUCTOR CORP - FORM 10-K", size=13),
+        _draw_text(40, 780, "Consolidated Balance Sheet (in millions, USD)", size=11),
+    ]
+    p1.extend(
+        _draw_table(
+            40,
+            750,
+            [300, 140],
+            22,
+            [
+                ["Line Item", "FY2025"],
+                ["Assets", ""],
+                ["Cash and Cash Equivalents", "$400.00"],
+                ["Accounts Receivable", "$600.00"],
+                ["Total Assets", total_assets_str],
+                ["Liabilities", ""],
+                ["Accounts Payable", "$150.00"],
+                ["Long-Term Debt", "$250.00"],
+                ["Total Liabilities", "$400.00"],
+                ["Stockholders' Equity", ""],
+                ["Common Stock", "$700.00"],
+                ["Treasury Stock", "($100.00)"],
+                ["Total Stockholders' Equity", "$600.00"],
+                ["Total Liabilities and Stockholders' Equity", "$1,000.00"],
+            ],
+        )
+    )
+    _add_page(writer, p1)
+    with out_path.open("wb") as handle:
+        writer.write(handle)
+    return out_path
+
+
+def build_legal_contract_pdf(out_path: Path, *, inject_broken_ref: bool = False) -> Path:
+    """Build a synthetic NDA Legal Contract PDF for `legal.contract` testing."""
+    writer = PdfWriter()
+    ref_text = (
+        "Subject to Section 9.9, Receiving Party shall protect all disclosures."
+        if inject_broken_ref
+        else "Subject to Section 1.1, Receiving Party shall protect all disclosures."
+    )
+    lines = [
+        ("MUTUAL NON-DISCLOSURE AGREEMENT", 13, 800),
+        ("1. Definitions.", 11, 765),
+        (
+            '1.1 Confidential Information. "Confidential Information" means any non-public technical data.',
+            10,
+            742,
+        ),
+        (
+            '1.2 Disclosing Party. The party disclosing data ("Disclosing Party") retains ownership.',
+            10,
+            718,
+        ),
+        ("2. Confidentiality Obligations.", 11, 686),
+        (f"2.1 Standard of Care. {ref_text}", 10, 662),
+        ("3. Term and Termination.", 11, 630),
+        (
+            "3.1 Survival. Obligations in Section 2.1 survive termination for five years.",
+            10,
+            606,
+        ),
+    ]
+    _add_page(writer, [_draw_text(40, y, txt, size=sz) for txt, sz, y in lines])
+    with out_path.open("wb") as handle:
+        writer.write(handle)
+    return out_path

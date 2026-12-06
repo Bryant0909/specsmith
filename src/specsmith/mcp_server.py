@@ -19,7 +19,7 @@ from specsmith.core.router import (
     detect_package_candidates,
     run_router,
 )
-from specsmith.core.schemas import GateDecision, RoutingMode
+from specsmith.core.schemas import GateDecision
 from specsmith.exporters.excel_exporter import ExcelTableBuilder
 from specsmith.exporters.json_exporter import export_json
 from specsmith.gates.base import compute_report_sha256
@@ -27,11 +27,7 @@ from specsmith.gates.stage0_gate import Stage0Gate
 from specsmith.gates.stage1_gate import Stage1Gate
 from specsmith.gates.stage5_gate import Stage5Gate
 from specsmith.parsers.base import OptionalDependencyError
-from specsmith.profiles.base import BaseDomainProfile
-from specsmith.profiles.datasheet_pinout.profile import DatasheetPinoutProfile
-from specsmith.profiles.datasheet_pinout.schemas import DatasheetPinoutResult
-from specsmith.profiles.generic.profile import GenericDocumentProfile
-from specsmith.profiles.generic.schemas import GenericDocumentResult
+from specsmith.profiles import build_default_registry
 
 MAX_MCP_PAYLOAD_BYTES: int = 16 * 1024  # 16 KB hard context-window guardrail
 
@@ -108,15 +104,19 @@ class SpecSmithMCPService:
 
     def inspect_pdf(self, pdf_path: str, profile: str = "datasheet.pinout") -> str:
         path = self._safe_path(pdf_path)
+        prof = build_default_registry().get(profile)
         pf = run_preflight(path, settings=self.settings)
         g0 = Stage0Gate().evaluate(pf)
-        mode = RoutingMode.FULL_DOCUMENT if profile == "generic" else RoutingMode.SELECTIVE_BUCKETS
-        rules = default_datasheet_pinout_rules() if profile == "datasheet.pinout" else None
+        rules = (
+            default_datasheet_pinout_rules()
+            if profile == "datasheet.pinout"
+            else prof.bucket_rules()
+        )
         rt = run_router(
             path,
             pf,
             profile_id=profile,
-            routing_mode=mode,
+            routing_mode=prof.routing_mode,
             bucket_rules=rules,
             metadata_extractor=(
                 (lambda texts: {"detected_packages": detect_package_candidates(texts)})
@@ -153,26 +153,25 @@ class SpecSmithMCPService:
         safe_pdf = self._safe_path(pdf_path)
         safe_out = self._safe_path(out_path) if out_path is not None else None
 
+        prof = build_default_registry().get(profile)
         with self._cache() as cache:
             pipeline = SpecSmithPipeline(settings=self.settings, cache=cache, provider=None)
             model: BaseModel | None
-            prof: BaseDomainProfile
             if profile == "generic":
                 res = pipeline.run_generic(safe_pdf)
                 model = res.generic_result
-                prof = GenericDocumentProfile()
-                primary_sheet = "Document_Pages"
-                expected_items = len(res.generic_result.pages) if res.generic_result else 0
-            else:
+            elif profile == "datasheet.pinout":
                 res = pipeline.run_datasheet_pinout(
                     safe_pdf,
                     target_package=package,
                     use_visual_check=use_visual_check,
                 )
                 model = res.extraction_result
-                prof = DatasheetPinoutProfile()
-                primary_sheet = "Pinout_Table"
-                expected_items = len(res.extraction_result.pins) if res.extraction_result else 0
+            else:
+                res = pipeline.run_profile(safe_pdf, prof)
+                model = res.profile_result if isinstance(res.profile_result, BaseModel) else None
+            primary_sheet = prof.primary_sheet_name
+            expected_items = prof.expected_item_count(model) if model is not None else 0
 
             export_info: dict[str, Any] = {}
             if safe_out is not None and model is not None and res.validation is not None:
@@ -260,12 +259,9 @@ class SpecSmithMCPService:
     def validate_result_json(self, json_path: str, profile: str = "datasheet.pinout") -> str:
         safe_json = self._safe_path(json_path)
         raw = safe_json.read_bytes()
-        if profile == "generic":
-            g_model = GenericDocumentResult.model_validate_json(raw)
-            report = GenericDocumentProfile().validate_extraction(g_model)
-        else:
-            p_model = DatasheetPinoutResult.model_validate_json(raw)
-            report = DatasheetPinoutProfile().validate_extraction(p_model)
+        prof = build_default_registry().get(profile)
+        parsed_model = prof.result_model.model_validate_json(raw)
+        report = prof.validate_extraction(parsed_model)
         return _truncate_json_payload(report.model_dump(mode="json"))
 
 

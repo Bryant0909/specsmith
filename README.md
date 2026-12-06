@@ -52,15 +52,31 @@ specsmith run datasheet.pdf \
 # 3. Clean JSON directly to stdout for Unix / jq piping
 specsmith run datasheet.pdf --profile datasheet.pinout --param package=QFN32 --provider none | jq '.validation'
 
-# 4. Universal deterministic parsing for ANY PDF (0 LLM)
+# 4. Universal parsing for ANY PDF (0 LLM default, or add `--provider ollama` for local semantic summary)
 specsmith run report.pdf --profile generic --format excel --out report_dir.xlsx
+specsmith run report.pdf --profile generic --provider ollama --model qwen2.5:7b
 
-# 5. Inspect Stage Gate reports, validate edited JSON, or manage cache
+# 5. Built-in cross-domain deterministic profiles (all 0-LLM default!)
+specsmith run regmap.pdf --profile ic.registers --format excel --out registers.xlsx
+specsmith run form_10k.pdf --profile finance.10k --format excel --out financials.xlsx
+specsmith run nda.pdf --profile legal.contract --format excel --out contract_audit.xlsx
+
+# 6. Inspect Stage Gate reports, validate edited JSON, or manage cache
 specsmith gate verify <run_id> --stage 4
 specsmith validate pinout.json --profile datasheet.pinout
 specsmith cache status
 specsmith cache purge --images-only
 ```
+
+### Built-in Domain Profiles (`specsmith profiles`)
+
+| Profile ID | Routing Mode | Deterministic Stage 4 Verification (0 LLM) |
+| :--- | :--- | :--- |
+| `datasheet.pinout` | `SELECTIVE_BUCKETS` | Pin counts, QFN/DFN Exposed Pad, 1..N continuity, JEDEC BGA grid, 3-Tier Track A vs Track B diagram diff |
+| `ic.registers` | `SELECTIVE_BUCKETS` | Register offset uniqueness & alignment, bit-field overlap & range bounds, reset-value bit-width overflow |
+| `finance.10k` | `SELECTIVE_BUCKETS` | Fundamental accounting identity (`Assets = Liabilities + Equity`), section subtotal conservation, negative `(x)` parsing |
+| `legal.contract` | `FULL_DOCUMENT` | Hierarchical clause tree (`1`, `1.1`, `1.1.1`), defined-term extraction, broken cross-reference (`Section X.Y`) detection |
+| `generic` | `FULL_DOCUMENT` | Universal preflight, layout telemetry, Markdown, headings, `Key: Value` specs, plus optional local Ollama semantic summary |
 
 ### Exit Codes
 - `0`: Pipeline completed and Stage 4/5 validation passed.
@@ -72,14 +88,19 @@ specsmith cache purge --images-only
 
 ## Real-World Stress-Test Proven (200 Multi-Vendor PDFs)
 
-Validated across **200 distinct public datasheets (12 semiconductor vendors, 15 component categories, 15,799 pages)** with **0 crashes**, **99.7% table extraction yield**, **88.3% zero-LLM vector diagram extraction**, and **32/32 `VERIFIED_EXACT` zero-LLM full pass** on official Espressif `ESP32-C3` QFN32.
+Validated across **200 distinct public datasheets (12 semiconductor vendors, 15 component categories, 15,799 pages)** with **0 crashes**, **99.7% table extraction yield**, **88.3% zero-LLM vector diagram extraction**, and **100% 0-LLM full pass** across flagship multi-vendor datasheets:
+- **Espressif `ESP32-C3` (QFN32)**: 33/33 pins (32 regular + 1 EP), **32/32 `VERIFIED_EXACT`**, `errors=0`, `PASSED`.
+- **STMicroelectronics `STM32G071` (LQFP64, 140 pages)**: 64/64 pins (`missing=[]`), `errors=0`, `PASSED`.
+- **Texas Instruments `MSPM0G3507` (LQFP64, 120 pages)**: 64/64 pins (`missing=[]`), `errors=0`, `PASSED`.
 
 ---
 
-## v0.1 Release Checklist
+## Release History
 
-- [x] **Milestone 1**: Core schemas (`NormBBox`, `GateDecision`), coordinate geometry, Merkle CAS cache + LRU GC, Air-Gap config, `BaseDomainProfile` registry, 3-Tier Diff engine, and `datasheet.pinout` deterministic Stage 4 validator (96% coverage).
-- [x] **Milestone 2**: Stage 0 fast pure-`pypdf` Preflight, Stage 1 multi-label Router + hybrid backfill, Stage 2 3-tier `PdfPlumber` + zero-LLM `VectorGeometryParser` + `pypdfium2` + synthetic fixtures (battle-tested on 200 real PDFs).
-- [x] **Milestone 3**: Stage 3 deterministic extractor (`M3-01`..`M3-07`), local `OllamaProvider` (Nonce isolation + Pydantic repair), AF Matrix Join, and bounded `S4 → S1` auto-backtracking state machine.
-- [x] **Milestone 4**: Gates 0–5 + immutable ledger, Stage 5 formula-safe Excel & AuditManifest exporters, Unix CLI, and `generic` v0.1 profile.
-- [x] **Milestone 5**: 6+1 thin Agent Verification SKILLs + zero-drift contract test, sandboxed `specsmith-mcp` server, `[ocr]`/`[docling]` extras, benchmark runner, and GitHub Actions CI with SPDX license hygiene gate.
+- **v0.2 (Universal Multi-Domain & Visual Scalability)**:
+  - Multi-table page isolation (`TableParseResult.tables`), horizontal `colspan` pin recovery, prose-preserving Markdown + borderless mid-word slice guard (`STM32G071` & `TI MSPM0G3507` hit 64/64 pins `PASSED`).
+  - OOM-safe `QuadrantTiler` using native `pypdfium2` viewport `crop=(left, bottom, right, top)` + `NormBBox` page-space projection for dense 256+ BGA & A0/A1 CAD sheets.
+  - Upgraded `generic` v0.2 with deterministic headings + `Key: Value` extraction and optional free local Ollama chunked semantic synthesis (`--provider ollama`).
+  - Pluggable zero-core-leak `SpecSmithPipeline.run_profile()` powering 3 new cross-domain profiles: `ic.registers`, `finance.10k`, and `legal.contract` (across CLI, Excel, `validate`, and MCP).
+- **v0.1 (Milestones 1–5 Foundation)**:
+  - Core schemas, geometry, Merkle CAS cache + LRU GC, Air-Gap config, `BaseDomainProfile` registry, 3-Tier Diff engine, fast pure-`pypdf` Preflight, multi-label Router, 3-tier `PdfPlumber` + zero-LLM `VectorGeometryParser`, local `OllamaProvider`, bounded `S4 → S1` auto-backtracking, Gates 0–5 + immutable ledger, formula-safe Excel & `AuditManifest`, 6+1 Agent Verification SKILLs, sandboxed `specsmith-mcp`, and GitHub Actions CI.

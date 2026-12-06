@@ -1,4 +1,4 @@
-"""Universal deterministic `generic` v0.1 DomainProfile (Stage 0-2 + DIR/Tables/Markdown)."""
+"""Universal `generic` v0.2 DomainProfile (0-LLM deterministic + optional local Ollama semantic)."""
 
 from __future__ import annotations
 
@@ -16,13 +16,23 @@ from specsmith.profiles.generic.schemas import GenericDocumentResult
 
 
 class GenericDocumentProfile(BaseDomainProfile):
-    """Universal v0.1 deterministic profile for arbitrary PDFs (0 LLM cost)."""
+    """Universal v0.2 profile for arbitrary PDFs (0-LLM default; optional local Ollama)."""
 
     profile_id = "generic"
-    version = "0.1.0"
-    description = "Universal deterministic PDF preflight, layout telemetry, Markdown, and table extractor."
+    version = "0.2.0"
+    description = (
+        "Universal PDF preflight, layout telemetry, Markdown, headings, Key:Value specs, "
+        "and optional local Ollama semantic extraction."
+    )
     routing_mode = RoutingMode.FULL_DOCUMENT
     params_model = EmptyParams
+    result_model = GenericDocumentResult
+    primary_sheet_name = "Document_Pages"
+
+    def expected_item_count(self, result: BaseModel) -> int:
+        if isinstance(result, GenericDocumentResult):
+            return len(result.pages)
+        return 0
 
     def validate_extraction(
         self,
@@ -80,6 +90,41 @@ class GenericDocumentProfile(BaseDomainProfile):
                 )
             )
 
+        valid_pages = {p.page_number for p in result.pages}
+        out_of_range_kv = [
+            kv.key
+            for kv in result.key_values
+            if not kv.source_pages or any(pg not in valid_pages for pg in kv.source_pages)
+        ]
+        if out_of_range_kv:
+            issues.append(
+                ValidationIssue(
+                    severity=ValidationSeverity.ERROR,
+                    code="INVALID_KV_PROVENANCE",
+                    message=(
+                        f"{len(out_of_range_kv)} key-value pair(s) lack valid page provenance: "
+                        f"{', '.join(out_of_range_kv[:5])}"
+                    ),
+                )
+            )
+
+        if result.semantic_summary is not None:
+            bad_entities = [
+                e.name
+                for e in result.semantic_summary.entities
+                if not e.source_pages or any(pg not in valid_pages for pg in e.source_pages)
+            ]
+            if bad_entities:
+                issues.append(
+                    ValidationIssue(
+                        severity=ValidationSeverity.ERROR,
+                        code="INVALID_ENTITY_PROVENANCE",
+                        message=(
+                            f"{len(bad_entities)} semantic entity record(s) have invalid provenance."
+                        ),
+                    )
+                )
+
         errors = sum(1 for i in issues if i.severity == ValidationSeverity.ERROR)
         warnings = sum(1 for i in issues if i.severity == ValidationSeverity.WARNING)
         infos = sum(1 for i in issues if i.severity == ValidationSeverity.INFO)
@@ -116,7 +161,7 @@ class GenericDocumentProfile(BaseDomainProfile):
             ]
             for p in result.pages
         ]
-        return [
+        sheets = [
             SheetSpec(
                 name="Document_Pages",
                 headers=[
@@ -133,3 +178,35 @@ class GenericDocumentProfile(BaseDomainProfile):
                 status_column_index=5,
             )
         ]
+
+        if result.key_values:
+            sheets.append(
+                SheetSpec(
+                    name="Key_Value_Specs",
+                    headers=["Key", "Value", "Source Pages"],
+                    rows=[
+                        [kv.key, kv.value, ",".join(str(p) for p in kv.source_pages)]
+                        for kv in result.key_values
+                    ],
+                )
+            )
+
+        if result.semantic_summary is not None:
+            sem = result.semantic_summary
+            sheets.append(
+                SheetSpec(
+                    name="Semantic_Entities",
+                    headers=["Entity", "Category", "Context", "Source Pages"],
+                    rows=[
+                        [
+                            ent.name,
+                            ent.category,
+                            ent.context or "",
+                            ",".join(str(p) for p in ent.source_pages),
+                        ]
+                        for ent in sem.entities
+                    ],
+                )
+            )
+
+        return sheets

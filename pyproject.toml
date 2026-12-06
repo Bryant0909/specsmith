@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "specsmith"
-version = "0.1.0"
+version = "0.2.0"
 description = "Local-first, zero-paid-API, stage-gated PDF parsing engine with deterministic verification and per-stage audit skills."
 readme = "README.md"
 license = "Apache-2.0"
@@ -80,7 +80,10 @@ specsmith-mcp = "specsmith.mcp_server:main"
 
 [project.entry-points."specsmith.profiles"]
 "datasheet.pinout" = "specsmith.profiles.datasheet_pinout.profile:DatasheetPinoutProfile"
+"finance.10k" = "specsmith.profiles.finance_10k.profile:Finance10KProfile"
 "generic" = "specsmith.profiles.generic.profile:GenericDocumentProfile"
+"ic.registers" = "specsmith.profiles.ic_registers.profile:ICRegistersProfile"
+"legal.contract" = "specsmith.profiles.legal_contract.profile:LegalContractProfile"
 
 [tool.hatch.build.targets.wheel]
 packages = ["src/specsmith"]

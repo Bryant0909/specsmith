@@ -16,12 +16,12 @@ runner = CliRunner()
 def test_cli_version_and_profiles_lists_generic_and_pinout() -> None:
     v_res = runner.invoke(app, ["version"])
     assert v_res.exit_code == 0
-    assert "specsmith 0.1.0" in v_res.stdout
+    assert "specsmith 0.2.0" in v_res.stdout
 
     p_res = runner.invoke(app, ["profiles"])
     assert p_res.exit_code == 0
-    assert "datasheet.pinout" in p_res.stdout
-    assert "generic" in p_res.stdout
+    for pid in ("datasheet.pinout", "finance.10k", "generic", "ic.registers", "legal.contract"):
+        assert pid in p_res.stdout
 
 
 def test_cli_inspect_outputs_pure_json_stdout(tmp_path: Path) -> None:

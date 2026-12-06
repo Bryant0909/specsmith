@@ -5,11 +5,19 @@ from __future__ import annotations
 from abc import ABC, abstractmethod
 from collections.abc import Mapping
 from importlib.metadata import entry_points
-from typing import Any
+from pathlib import Path
+from typing import TYPE_CHECKING, Any
 
 from pydantic import BaseModel, Field
 
 from specsmith.core.schemas import RoutingMode, ValidationReport
+
+if TYPE_CHECKING:
+    from specsmith.core.cache import SpecSmithCache
+    from specsmith.core.router import BucketRule
+    from specsmith.core.schemas import PreflightReport, RoutingReport
+    from specsmith.parsers.base import TableParseResult
+    from specsmith.providers.base import BaseLLMProvider, LLMGenerationMeta
 
 
 class SheetSpec(BaseModel):
@@ -35,10 +43,40 @@ class BaseDomainProfile(ABC):
     description: str = ""
     routing_mode: RoutingMode = RoutingMode.SELECTIVE_BUCKETS
     params_model: type[BaseModel] = EmptyParams
+    result_model: type[BaseModel] = EmptyParams
+    primary_sheet_name: str = "Extracted_Data"
 
     def parse_params(self, raw_params: Mapping[str, Any] | None = None) -> BaseModel:
         """Validate generic CLI `--param key=value` pairs against this profile's schema."""
         return self.params_model.model_validate(dict(raw_params or {}))
+
+    def bucket_rules(self) -> list[BucketRule] | None:
+        """Optional Stage 1 bucket routing rules for SELECTIVE_BUCKETS profiles."""
+        return None
+
+    def extract_from_tables(
+        self,
+        *,
+        pdf_path: Path,
+        preflight: PreflightReport,
+        routing: RoutingReport,
+        parsed_tables: list[TableParseResult],
+        params: BaseModel | None = None,
+        provider: BaseLLMProvider | None = None,
+        cache: SpecSmithCache | None = None,
+    ) -> tuple[BaseModel, list[LLMGenerationMeta]]:
+        """Execute Stage 3 structured extraction for this domain profile."""
+        raise NotImplementedError(
+            f"Profile '{self.profile_id}' uses a specialized pipeline or does not implement extract_from_tables()."
+        )
+
+    def item_provenance_pages(self, result: BaseModel) -> list[list[int]]:
+        """Return per-item source page lists for Stage 3 Gate provenance verification."""
+        return []
+
+    def expected_item_count(self, result: BaseModel) -> int:
+        """Return primary extracted item count for Stage 5 export verification."""
+        return len(self.item_provenance_pages(result))
 
     @abstractmethod
     def validate_extraction(

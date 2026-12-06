@@ -219,14 +219,36 @@ class PdfPlumberParser(BaseTableParser):
                             {"vertical_strategy": "text", "horizontal_strategy": "text"}
                         )
                         if tables_t and sum(len(t.rows) for t in tables_t) >= 2:
-                            tables = tables_t
-                            table_strategy_penalty = 0.15
+                            # Guard against `text`-strategy hallucinating columns through pure prose
+                            # (which slices words mid-word so col[i] ends with a letter and col[i+1] starts lowercase)
+                            sliced_rows = 0
+                            checked_rows = 0
+                            for tbl_cand in tables_t:
+                                for raw_r in tbl_cand.extract() or []:
+                                    if len(raw_r) >= 2:
+                                        checked_rows += 1
+                                        for c_i in range(len(raw_r) - 1):
+                                            left = (raw_r[c_i] or "").strip()
+                                            right = (raw_r[c_i + 1] or "").strip()
+                                            if (
+                                                left
+                                                and right
+                                                and left[-1].isalpha()
+                                                and right[0].islower()
+                                            ):
+                                                sliced_rows += 1
+                                                break
+                            if checked_rows > 0 and (sliced_rows / checked_rows) < 0.25:
+                                tables = tables_t
+                                table_strategy_penalty = 0.15
                 all_rows: list[list[str]] = []
+                per_table_rows: list[list[list[str]]] = []
                 col_counts: list[int] = []
                 lowest_table_bottom = 0.0
 
                 for table in tables:
                     lowest_table_bottom = max(lowest_table_bottom, float(table.bbox[3]))
+                    this_table: list[list[str]] = []
                     for row_cells in table.rows:
                         row_values: list[str] = []
                         for cell_bbox in row_cells.cells:
@@ -246,10 +268,28 @@ class PdfPlumberParser(BaseTableParser):
                             row_values.append(cleaned)
                         if any(val for val in row_values):
                             all_rows.append(row_values)
+                            this_table.append(row_values)
                             col_counts.append(len(row_values))
+                    if this_table:
+                        per_table_rows.append(this_table)
 
-                # Extract page text for fallback & bottom-region-only footnote detection
+                # Extract non-table prose (preserving line breaks) & bottom-region footnotes
                 page_text = filtered_page.extract_text() or ""
+                table_bboxes = [t.bbox for t in tables]
+                if table_bboxes:
+                    def _outside_tables(obj: dict[str, Any]) -> bool:
+                        if obj.get("object_type") != "char":
+                            return True
+                        cx = (float(obj.get("x0", 0.0)) + float(obj.get("x1", 0.0))) / 2.0
+                        cy = (float(obj.get("top", 0.0)) + float(obj.get("bottom", 0.0))) / 2.0
+                        return not any(
+                            bx0 - 1.0 <= cx <= bx1 + 1.0 and btop - 1.0 <= cy <= bbot + 1.0
+                            for bx0, btop, bx1, bbot in table_bboxes
+                        )
+
+                    prose_text = filtered_page.filter(_outside_tables).extract_text() or ""
+                else:
+                    prose_text = page_text
                 page_height = float(page.height or 1.0)
                 footnotes: list[str] = []
                 footnote_top = max(lowest_table_bottom, page_height * 0.72)
@@ -274,6 +314,8 @@ class PdfPlumberParser(BaseTableParser):
                 and len(prev_headers) == len(all_rows[0])
             ):
                 all_rows.insert(0, list(prev_headers))
+                if per_table_rows:
+                    per_table_rows[0].insert(0, list(prev_headers))
                 detected_headers = list(prev_headers)
                 inherited_headers = True
 
@@ -307,10 +349,19 @@ class PdfPlumberParser(BaseTableParser):
         )
 
         md_parts: list[str] = []
+        prose_lines = [
+            _clean_cell_text(ln) for ln in prose_text.splitlines() if _clean_cell_text(ln)
+        ]
+        if prose_lines:
+            md_parts.append("\n".join(prose_lines))
         if all_rows:
             md_parts.append(_rows_to_markdown(all_rows))
-        elif page_text.strip():
-            md_parts.append(_clean_cell_text(page_text))
+        elif not prose_lines and page_text.strip():
+            fallback_lines = [
+                _clean_cell_text(ln) for ln in page_text.splitlines() if _clean_cell_text(ln)
+            ]
+            if fallback_lines:
+                md_parts.append("\n".join(fallback_lines))
 
         if footnotes:
             md_parts.append("\n### Footnotes\n" + "\n".join(f"- {fn}" for fn in footnotes))
@@ -333,6 +384,7 @@ class PdfPlumberParser(BaseTableParser):
             detected_headers=detected_headers,
             inherited_headers=inherited_headers,
             raw_rows=all_rows,
+            tables=per_table_rows,
             footnotes=footnotes,
             telemetry=telemetry,
         )

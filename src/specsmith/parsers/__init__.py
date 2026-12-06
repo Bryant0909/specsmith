@@ -15,7 +15,7 @@ from specsmith.parsers.docling_parser import DoclingParser
 from specsmith.parsers.ocr_parser import RapidOCRParser
 from specsmith.parsers.pdfplumber_parser import PdfPlumberParser
 from specsmith.parsers.vector_geometry_parser import VectorGeometryParser
-from specsmith.parsers.visual_renderer import VisualRenderer
+from specsmith.parsers.visual_renderer import QuadrantTiler, TileArtifact, VisualRenderer
 
 __all__ = [
     "BaseOCRParser",
@@ -26,8 +26,10 @@ __all__ = [
     "DoclingParser",
     "OptionalDependencyError",
     "PdfPlumberParser",
+    "QuadrantTiler",
     "RapidOCRParser",
     "TableParseResult",
+    "TileArtifact",
     "VectorGeometryParser",
     "VisualRenderer",
 ]

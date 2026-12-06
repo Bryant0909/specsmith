@@ -24,6 +24,10 @@ class TableParseResult(BaseModel):
     detected_headers: list[str] = Field(default_factory=list)
     inherited_headers: bool = False
     raw_rows: list[list[str]] = Field(default_factory=list)
+    tables: list[list[list[str]]] = Field(
+        default_factory=list,
+        description="Per-table isolated row grids (preserves multiple distinct tables on one page).",
+    )
     footnotes: list[str] = Field(default_factory=list)
     telemetry: PageTelemetry
 

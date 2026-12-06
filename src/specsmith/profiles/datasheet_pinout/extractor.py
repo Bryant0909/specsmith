@@ -268,99 +268,120 @@ def extract_pinout_deterministic(
     extracted: list[ComponentPin] = []
 
     for tbl in table_results:
-        if not tbl.raw_rows or len(tbl.raw_rows) < 2:
-            continue
-
-        headers, data_rows = flatten_table_headers(tbl.raw_rows)
-        if not headers or not data_rows:
-            continue
-
-        # Locate column indices cleanly across ST / TI / Espressif / ADI / NXP layouts
-        pin_num_col: int | None = None
-        pin_name_col: int | None = None
-        pin_type_col: int | None = None
-        io_struct_col: int | None = None
-        inline_af_col: int | None = None
-        add_func_col: int | None = None
-        notes_col: int | None = None
-
-        # Priority 1: Exact target package column (for multi-package tables like STM32 / TI)
-        for idx, hdr in enumerate(headers):
-            if _header_matches_package(hdr, target_package):
-                pin_num_col = idx
-                break
-
-        for idx, hdr in enumerate(headers):
-            low = hdr.lower().strip()
-            if pin_num_col is None and (
-                low == "pin"
-                or any(k in low for k in ("pin no", "pin number", "pin #", "ball", "terminal no"))
-            ):
-                pin_num_col = idx
-            elif pin_name_col is None and (
-                low in ("name", "symbol")
-                or any(k in low for k in ("pin name", "terminal name", "mnemonic", "signal name"))
-            ):
-                pin_name_col = idx
-            elif pin_type_col is None and (low in ("type", "pin type", "i/o") or "pin type" in low):
-                pin_type_col = idx
-            elif io_struct_col is None and ("i/o structure" in low or "io structure" in low):
-                io_struct_col = idx
-            elif inline_af_col is None and ("digital" in low and "function" in low):
-                inline_af_col = idx
-            elif add_func_col is None and ("additional" in low or low == "analog"):
-                add_func_col = idx
-            elif notes_col is None and ("note" in low or "description" in low):
-                notes_col = idx
-
-        if pin_num_col is None or pin_name_col is None:
-            continue
-
-        for row in data_rows:
-            if pin_num_col >= len(row) or pin_name_col >= len(row):
+        candidate_grids = tbl.tables if tbl.tables else ([tbl.raw_rows] if tbl.raw_rows else [])
+        for grid in candidate_grids:
+            if len(grid) < 2:
                 continue
 
-            raw_pin_num = row[pin_num_col].strip()
-            raw_pin_name = row[pin_name_col].strip()
-            if raw_pin_num in _DASH_VALUES or raw_pin_name in _DASH_VALUES:
+            headers, data_rows = flatten_table_headers(grid)
+            if not headers or not data_rows:
                 continue
 
-            pin_name, name_notes = clean_pin_field(raw_pin_name)
-            if not pin_name:
+            # Locate column indices cleanly across ST / TI / Espressif / ADI / NXP layouts
+            pin_num_col: int | None = None
+            pin_name_col: int | None = None
+            pin_type_col: int | None = None
+            io_struct_col: int | None = None
+            inline_af_col: int | None = None
+            add_func_col: int | None = None
+            notes_col: int | None = None
+
+            # Priority 1: Exact target package column (for multi-package tables like STM32 / TI)
+            for idx, hdr in enumerate(headers):
+                if _header_matches_package(hdr, target_package):
+                    pin_num_col = idx
+                    break
+
+            for idx, hdr in enumerate(headers):
+                low = hdr.lower().strip()
+                if pin_num_col is None and (
+                    low == "pin"
+                    or any(k in low for k in ("pin no", "pin number", "pin #", "ball", "terminal no"))
+                ):
+                    pin_num_col = idx
+                elif pin_name_col is None and (
+                    low in ("name", "symbol")
+                    or any(k in low for k in ("pin name", "terminal name", "mnemonic", "signal name"))
+                ):
+                    pin_name_col = idx
+                elif pin_type_col is None and (low in ("type", "pin type", "i/o") or "pin type" in low):
+                    pin_type_col = idx
+                elif io_struct_col is None and ("i/o structure" in low or "io structure" in low):
+                    io_struct_col = idx
+                elif inline_af_col is None and ("digital" in low and "function" in low):
+                    inline_af_col = idx
+                elif add_func_col is None and ("additional" in low or low == "analog"):
+                    add_func_col = idx
+                elif notes_col is None and ("note" in low or "description" in low):
+                    notes_col = idx
+
+            if pin_num_col is None or pin_name_col is None:
                 continue
 
-            raw_type = row[pin_type_col] if (pin_type_col is not None and pin_type_col < len(row)) else ""
-            raw_io = row[io_struct_col] if (io_struct_col is not None and io_struct_col < len(row)) else ""
-            raw_af = row[inline_af_col] if (inline_af_col is not None and inline_af_col < len(row)) else ""
-            raw_add = row[add_func_col] if (add_func_col is not None and add_func_col < len(row)) else ""
-            raw_note = row[notes_col] if (notes_col is not None and notes_col < len(row)) else ""
+            for row in data_rows:
+                if pin_num_col >= len(row) or pin_name_col >= len(row):
+                    continue
 
-            io_clean, io_notes = clean_pin_field(raw_io)
-            note_clean, extra_notes = clean_pin_field(raw_note)
-            all_notes = [n for n in [note_clean, *name_notes, *io_notes, *extra_notes] if n]
+                raw_pin_num = row[pin_num_col].strip()
+                raw_pin_name = row[pin_name_col].strip()
+                used_colspan_add = False
+                if raw_pin_num in _DASH_VALUES:
+                    continue
 
-            afs = _parse_inline_af_string(raw_af) if raw_af else []
-            add_funcs = (
-                [tok.strip() for tok in re.split(r"[,/]+", raw_add) if tok.strip() and tok.strip() not in _DASH_VALUES]
-                if raw_add
-                else []
-            )
-            pin_type = infer_pin_type(raw_type, pin_name)
+                # Handle horizontally merged cells (colspan=2, e.g., TI VDD/VSS/VCORE/NRST
+                # spanning PIN NAME + ANALOG where pdfplumber puts centered text in col+1)
+                if not raw_pin_name:
+                    adj_idx = pin_name_col + 1
+                    if adj_idx < len(row) and adj_idx != pin_num_col:
+                        cand = row[adj_idx].strip()
+                        if cand and cand not in _DASH_VALUES and len(cand) <= 28 and "/" not in cand:
+                            raw_pin_name = cand
+                            if adj_idx == add_func_col:
+                                used_colspan_add = True
 
-            # M3-04: Expand multi-pin / range cells ('12, 24, 36', 'A1-A4') into independent pins
-            for pin_num in expand_pin_numbers(raw_pin_num):
-                extracted.append(
-                    ComponentPin(
-                        pin_number=pin_num,
-                        pin_name=pin_name,
-                        pin_type=pin_type,
-                        io_structure=None if io_clean in _DASH_VALUES else io_clean,
-                        alternate_functions=list(afs),
-                        additional_functions=list(add_funcs),
-                        notes="; ".join(all_notes) if all_notes else None,
-                        source_pages=[tbl.page_number],
-                    )
+                if raw_pin_name in _DASH_VALUES:
+                    continue
+
+                pin_name, name_notes = clean_pin_field(raw_pin_name)
+                if not pin_name:
+                    continue
+
+                raw_type = row[pin_type_col] if (pin_type_col is not None and pin_type_col < len(row)) else ""
+                raw_io = row[io_struct_col] if (io_struct_col is not None and io_struct_col < len(row)) else ""
+                raw_af = row[inline_af_col] if (inline_af_col is not None and inline_af_col < len(row)) else ""
+                raw_add = (
+                    ""
+                    if used_colspan_add
+                    else (row[add_func_col] if (add_func_col is not None and add_func_col < len(row)) else "")
                 )
+                raw_note = row[notes_col] if (notes_col is not None and notes_col < len(row)) else ""
+
+                io_clean, io_notes = clean_pin_field(raw_io)
+                note_clean, extra_notes = clean_pin_field(raw_note)
+                all_notes = [n for n in [note_clean, *name_notes, *io_notes, *extra_notes] if n]
+
+                afs = _parse_inline_af_string(raw_af) if raw_af else []
+                add_funcs = (
+                    [tok.strip() for tok in re.split(r"[,/]+", raw_add) if tok.strip() and tok.strip() not in _DASH_VALUES]
+                    if raw_add
+                    else []
+                )
+                pin_type = infer_pin_type(raw_type, pin_name)
+
+                # M3-04: Expand multi-pin / range cells ('12, 24, 36', 'A1-A4') into independent pins
+                for pin_num in expand_pin_numbers(raw_pin_num):
+                    extracted.append(
+                        ComponentPin(
+                            pin_number=pin_num,
+                            pin_name=pin_name,
+                            pin_type=pin_type,
+                            io_structure=None if io_clean in _DASH_VALUES else io_clean,
+                            alternate_functions=list(afs),
+                            additional_functions=list(add_funcs),
+                            notes="; ".join(all_notes) if all_notes else None,
+                            source_pages=[tbl.page_number],
+                        )
+                    )
 
     return deduplicate_chunk_items(
         extracted,
@@ -375,51 +396,53 @@ def extract_af_matrix_deterministic(
     af_by_pin: dict[str, tuple[list[AlternateFunction], set[int]]] = {}
 
     for tbl in af_table_results:
-        if not tbl.raw_rows or len(tbl.raw_rows) < 2:
-            continue
-        headers, data_rows = flatten_table_headers(tbl.raw_rows)
-        if not headers:
-            continue
-
-        af_cols: list[tuple[int, str]] = []
-        pin_name_col: int | None = None
-        for idx, hdr in enumerate(headers):
-            m = _AF_HEADER_RE.match(hdr.strip())
-            if m:
-                af_cols.append((idx, f"AF{m.group(1)}"))
-            elif pin_name_col is None and any(k in hdr.lower() for k in ("pin", "port", "name")):
-                pin_name_col = idx
-
-        if not af_cols:
-            continue
-        if pin_name_col is None:
-            pin_name_col = 0
-
-        for row in data_rows:
-            if pin_name_col >= len(row):
+        candidate_grids = tbl.tables if tbl.tables else ([tbl.raw_rows] if tbl.raw_rows else [])
+        for grid in candidate_grids:
+            if len(grid) < 2:
                 continue
-            pin_key = clean_pin_field(row[pin_name_col])[0].upper()
-            if not pin_key or pin_key in _DASH_VALUES:
+            headers, data_rows = flatten_table_headers(grid)
+            if not headers:
                 continue
 
-            entry_afs, entry_pages = af_by_pin.setdefault(pin_key, ([], set()))
-            entry_pages.add(tbl.page_number)
-            for col_idx, af_idx in af_cols:
-                if col_idx >= len(row):
+            af_cols: list[tuple[int, str]] = []
+            pin_name_col: int | None = None
+            for idx, hdr in enumerate(headers):
+                m = _AF_HEADER_RE.match(hdr.strip())
+                if m:
+                    af_cols.append((idx, f"AF{m.group(1)}"))
+                elif pin_name_col is None and any(k in hdr.lower() for k in ("pin", "port", "name")):
+                    pin_name_col = idx
+
+            if not af_cols:
+                continue
+            if pin_name_col is None:
+                pin_name_col = 0
+
+            for row in data_rows:
+                if pin_name_col >= len(row):
                     continue
-                cell = row[col_idx].strip()
-                if cell in _DASH_VALUES:
+                pin_key = clean_pin_field(row[pin_name_col])[0].upper()
+                if not pin_key or pin_key in _DASH_VALUES:
                     continue
-                for fn in re.split(r"[\n,/]+", cell):
-                    fn_clean = fn.strip()
-                    if fn_clean and fn_clean not in _DASH_VALUES:
-                        entry_afs.append(
-                            AlternateFunction(
-                                af_index=af_idx,
-                                function_name=fn_clean,
-                                peripheral_group=_infer_peripheral_group(fn_clean),
+
+                entry_afs, entry_pages = af_by_pin.setdefault(pin_key, ([], set()))
+                entry_pages.add(tbl.page_number)
+                for col_idx, af_idx in af_cols:
+                    if col_idx >= len(row):
+                        continue
+                    cell = row[col_idx].strip()
+                    if cell in _DASH_VALUES:
+                        continue
+                    for fn in re.split(r"[\n,/]+", cell):
+                        fn_clean = fn.strip()
+                        if fn_clean and fn_clean not in _DASH_VALUES:
+                            entry_afs.append(
+                                AlternateFunction(
+                                    af_index=af_idx,
+                                    function_name=fn_clean,
+                                    peripheral_group=_infer_peripheral_group(fn_clean),
+                                )
                             )
-                        )
     return af_by_pin
 
 

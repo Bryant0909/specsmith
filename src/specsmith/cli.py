@@ -21,7 +21,7 @@ from specsmith.core.router import (
     detect_package_candidates,
     run_router,
 )
-from specsmith.core.schemas import GateDecision, RoutingMode
+from specsmith.core.schemas import GateDecision
 from specsmith.exporters.audit_exporter import export_audit_manifest
 from specsmith.exporters.excel_exporter import ExcelTableBuilder
 from specsmith.exporters.json_exporter import export_json, model_to_json_str
@@ -29,11 +29,8 @@ from specsmith.gates.base import build_auto_decision, compute_report_sha256
 from specsmith.gates.stage0_gate import Stage0Gate
 from specsmith.gates.stage1_gate import Stage1Gate
 from specsmith.gates.stage5_gate import Stage5Gate
-from specsmith.profiles.base import ProfileNotFoundError, ProfileRegistry
-from specsmith.profiles.datasheet_pinout.profile import DatasheetPinoutProfile
-from specsmith.profiles.datasheet_pinout.schemas import DatasheetPinoutResult
-from specsmith.profiles.generic.profile import GenericDocumentProfile
-from specsmith.profiles.generic.schemas import GenericDocumentResult
+from specsmith.profiles import build_default_registry
+from specsmith.profiles.base import ProfileNotFoundError
 from specsmith.providers.base import BaseLLMProvider
 from specsmith.providers.ollama_provider import OllamaProvider
 
@@ -48,14 +45,6 @@ gate_app = typer.Typer(help="Inspect and commit immutable Stage Gate verificatio
 cache_app = typer.Typer(help="Inspect disk usage or purge SpecSmith's Merkle CAS cache.")
 app.add_typer(gate_app, name="gate")
 app.add_typer(cache_app, name="cache")
-
-
-def build_default_registry() -> ProfileRegistry:
-    registry = ProfileRegistry()
-    registry.register(DatasheetPinoutProfile)
-    registry.register(GenericDocumentProfile)
-    registry.discover_entry_points()
-    return registry
 
 
 def _parse_kv_params(params: list[str] | None) -> dict[str, Any]:
@@ -98,14 +87,24 @@ def inspect(
         err_console.print(f"[red]Preflight error:[/red] {exc}")
         raise typer.Exit(code=1) from exc
 
+    registry = build_default_registry()
+    try:
+        prof = registry.get(profile)
+    except ProfileNotFoundError as exc:
+        err_console.print(f"[red]{exc}[/red]")
+        raise typer.Exit(code=1) from exc
+
     g0 = Stage0Gate().evaluate(pf)
-    mode = RoutingMode.FULL_DOCUMENT if profile == "generic" else RoutingMode.SELECTIVE_BUCKETS
-    rules = default_datasheet_pinout_rules() if profile == "datasheet.pinout" else None
+    rules = (
+        default_datasheet_pinout_rules()
+        if profile == "datasheet.pinout"
+        else prof.bucket_rules()
+    )
     rt = run_router(
         pdf_path,
         pf,
         profile_id=profile,
-        routing_mode=mode,
+        routing_mode=prof.routing_mode,
         bucket_rules=rules,
         metadata_extractor=(
             (lambda texts: {"detected_packages": detect_package_candidates(texts)})
@@ -182,14 +181,14 @@ def run(
         if profile == "generic":
             run_res = pipeline.run_generic(pdf_path)
             result_model: BaseModel | None = run_res.generic_result
-            primary_sheet = "Document_Pages"
-            expected_items = len(run_res.generic_result.pages) if run_res.generic_result else 0
+            primary_sheet = prof.primary_sheet_name
+            expected_items = prof.expected_item_count(result_model) if result_model else 0
             summary_meta: dict[str, Any] = {
                 "Run ID": run_res.run_id,
                 "Profile": "generic",
                 "Source File": str(pdf_path),
             }
-        else:
+        elif profile == "datasheet.pinout":
             target_pkg = str(kv_params["package"]) if "package" in kv_params else None
             run_res = pipeline.run_datasheet_pinout(
                 pdf_path,
@@ -197,12 +196,23 @@ def run(
                 use_visual_check=(not no_visual),
             )
             result_model = run_res.extraction_result
-            primary_sheet = "Pinout_Table"
-            expected_items = len(run_res.extraction_result.pins) if run_res.extraction_result else 0
+            primary_sheet = prof.primary_sheet_name
+            expected_items = prof.expected_item_count(result_model) if result_model else 0
             summary_meta = {
                 "Run ID": run_res.run_id,
                 "Profile": "datasheet.pinout",
                 "Target Package": run_res.extraction_result.package_name if run_res.extraction_result else (target_pkg or ""),
+                "Source File": str(pdf_path),
+            }
+        else:
+            parsed_params = prof.parse_params(kv_params)
+            run_res = pipeline.run_profile(pdf_path, prof, params=parsed_params)
+            result_model = run_res.profile_result if isinstance(run_res.profile_result, BaseModel) else None
+            primary_sheet = prof.primary_sheet_name
+            expected_items = prof.expected_item_count(result_model) if result_model else 0
+            summary_meta = {
+                "Run ID": run_res.run_id,
+                "Profile": prof.profile_id,
                 "Source File": str(pdf_path),
             }
 
@@ -281,13 +291,13 @@ def validate(
 
     raw = json_path.read_bytes()
     registry = build_default_registry()
-    prof = registry.get(profile)
+    try:
+        prof = registry.get(profile)
+    except ProfileNotFoundError as exc:
+        err_console.print(f"[red]{exc}[/red]")
+        raise typer.Exit(code=1) from exc
 
-    if profile == "generic":
-        model: BaseModel = GenericDocumentResult.model_validate_json(raw)
-    else:
-        model = DatasheetPinoutResult.model_validate_json(raw)
-
+    model: BaseModel = prof.result_model.model_validate_json(raw)
     report = prof.validate_extraction(model)
     typer.echo(model_to_json_str(report))
     raise typer.Exit(code=0 if report.passed else 2)

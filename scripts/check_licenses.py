@@ -40,7 +40,16 @@ ALLOW_LICENSE_PATTERNS: tuple[re.Pattern[str], ...] = (
 
 def main() -> int:
     proc = subprocess.run(
-        [sys.executable, "-m", "piplicenses", "--format=json"],
+        [
+            sys.executable,
+            "-m",
+            "piplicenses",
+            "--format=json",
+            "--ignore-packages",
+            "pip",
+            "setuptools",
+            "wheel",
+        ],
         capture_output=True,
         text=True,
         check=False,

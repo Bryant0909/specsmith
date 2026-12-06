@@ -17,10 +17,17 @@ class DatasheetPinoutProfile(BaseDomainProfile):
     """Flagship v0.1 domain profile for semiconductor IC datasheet pinouts."""
 
     profile_id = "datasheet.pinout"
-    version = "0.1.0"
+    version = "0.2.0"
     description = "Semiconductor IC pinout, alternate function, and package diagram verifier."
     routing_mode = RoutingMode.SELECTIVE_BUCKETS
     params_model = DatasheetPinoutParams
+    result_model = DatasheetPinoutResult
+    primary_sheet_name = "Pinout_Table"
+
+    def expected_item_count(self, result: BaseModel) -> int:
+        if isinstance(result, DatasheetPinoutResult):
+            return len(result.pins)
+        return 0
 
     def validate_extraction(
         self,
